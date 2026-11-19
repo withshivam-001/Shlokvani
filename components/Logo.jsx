@@ -1,4 +1,3 @@
-
 'use client';
 
 import React from 'react';
@@ -7,29 +6,26 @@ import logo from './logo.svg';
 
 /**
  * Shlokvani Logo Component
- *
- * SVG Logo Location: components/logo.svg
+ * Renders user's authentic SVG logo with responsive scaling
  */
 export default function Logo({
-  className = "w-9 h-9",
+  className = "w-auto h-8",
   showText = true,
-  textClassName = "h-14 w-auto object-contain"
+  textClassName = "h-8 sm:h-10 w-auto object-contain"
 }) {
   return (
-    <div className="flex items-center space-x-2.5 group">
-
-      {/* CUSTOM SVG LOGO */}
+    <div className="flex items-center space-x-2 group">
+      {/* User's Custom SVG Logo */}
       {showText && (
         <Image
           src={logo}
-          alt="Shlokvani Logo"
-          width={280}
-          height={80}
+          alt="Shlokvani श्लोकवाणी"
+          width={220}
+          height={60}
           priority
           className={`${textClassName} group-hover:scale-105 transition-transform duration-300`}
         />
       )}
-
     </div>
   );
 }

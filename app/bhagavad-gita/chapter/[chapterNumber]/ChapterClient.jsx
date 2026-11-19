@@ -172,11 +172,13 @@ export default function ChapterClient({ chapter, verses }) {
                   onClick={() => {
                     playTrack({
                       title: v.text.split('\n')[0],
-                      subtitle: `भगवद्गीता • अध्याय ${chNum}, श्लोक ${v.verse_number}`,
+                      subtitle: `भगवद्गीता • अध्याय ${chNum}, श्लोक ${v.verse_number} (हिंदी भावार्थ)`,
                       audioUrl: v.audio_url,
                       chapterNumber: chNum,
                       verseNumber: v.verse_number,
-                      text: v.text
+                      text: v.text,
+                      translation_hi: v.translation_hi,
+                      isHindiAudio: true,
                     });
                   }}
                   className="p-2 rounded-full text-gray-400 hover:text-saffron-600 hover:bg-saffron-50 transition-colors"

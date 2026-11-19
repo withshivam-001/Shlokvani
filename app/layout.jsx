@@ -1,4 +1,5 @@
 import './globals.css';
+import { ClerkProvider } from '@clerk/nextjs';
 import ClientProviders from '@/components/ClientProviders';
 import { getVerseOfTheDay } from '@/lib/gitaService';
 
@@ -32,16 +33,17 @@ export default async function RootLayout({ children }) {
   const daily = await getVerseOfTheDay();
 
   return (
-    <html lang="hi" className="h-full bg-gray-50">
-      <head>
-        <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🕉️</text></svg>" />
-      </head>
-      <body className="flex flex-col min-h-screen text-gray-800 antialiased pb-28">
-        <ClientProviders initialDailyVerse={daily?.verse}>
-          {children}
-        </ClientProviders>
-      </body>
-    </html>
+    <ClerkProvider>
+      <html lang="hi" className="h-full bg-gray-50">
+        <head>
+          <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🕉️</text></svg>" />
+        </head>
+        <body className="flex flex-col min-h-screen text-gray-800 antialiased pb-28">
+          <ClientProviders initialDailyVerse={daily?.verse}>
+            {children}
+          </ClientProviders>
+        </body>
+      </html>
+    </ClerkProvider>
   );
 }
-

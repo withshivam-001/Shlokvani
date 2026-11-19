@@ -148,11 +148,13 @@ export default function VerseOfDayWidget({ initialVerse }) {
                   onClick={() => {
                     playTrack({
                       title: verse.text.split('\n')[0],
-                      subtitle: `भगवद्गीता • अध्याय ${verse.chapter_number}, श्लोक ${verse.verse_number}`,
+                      subtitle: `भगवद्गीता • अध्याय ${verse.chapter_number}, श्लोक ${verse.verse_number} (हिंदी भावार्थ)`,
                       audioUrl: verse.audio_url,
                       chapterNumber: verse.chapter_number,
                       verseNumber: verse.verse_number,
-                      text: verse.text
+                      text: verse.text,
+                      translation_hi: verse.translation_hi,
+                      isHindiAudio: true,
                     });
                   }}
                   className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-full bg-saffron-600 hover:bg-saffron-700 text-white text-xs font-medium transition-all shadow-sm"

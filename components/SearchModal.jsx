@@ -184,10 +184,13 @@ export default function SearchModal() {
                         onClick={() => {
                           playTrack({
                             title: verse.text.split('\n')[0],
-                            subtitle: `भगवद्गीता • अध्याय ${verse.chapter_number}, श्लोक ${verse.verse_number}`,
+                            subtitle: `भगवद्गीता • अध्याय ${verse.chapter_number}, श्लोक ${verse.verse_number} (हिंदी भावार्थ)`,
                             audioUrl: verse.audio_url,
                             chapterNumber: verse.chapter_number,
                             verseNumber: verse.verse_number,
+                            text: verse.text,
+                            translation_hi: verse.translation_hi,
+                            isHindiAudio: true,
                           });
                         }}
                         className="p-2 rounded-full text-gray-400 hover:text-saffron-600 hover:bg-saffron-50 transition-colors"

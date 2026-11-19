@@ -13,11 +13,12 @@ import {
   ChevronDown, 
   ChevronUp, 
   Bookmark, 
-  Heart,
-  Share2,
-  X,
-  Sparkles,
-  Maximize2
+  Heart, 
+  Share2, 
+  X, 
+  Sparkles, 
+  Maximize2,
+  Headphones
 } from 'lucide-react';
 import { useStore } from '@/store/useStore';
 import { getTranslation } from '@/lib/i18n';
@@ -67,9 +68,9 @@ export default function FloatingAudioPlayer() {
       const playPromise = audio.play();
       if (playPromise !== undefined) {
         playPromise.catch((err) => {
-          console.warn('Audio play error, falling back to Web Speech recitation:', err);
-          // If the network audio file is not playable, fallback to speech synthesis
-          speakSanskritVerse();
+          console.warn('Network audio playback unavailable, falling back to Hindi narration:', err);
+          // Fallback directly to Hindi audio narration as requested
+          speakHindiNarration();
         });
       }
     } else {
@@ -81,19 +82,24 @@ export default function FloatingAudioPlayer() {
     }
   }, [isPlaying, currentTrack]);
 
-  // Speech synthesis fallback for Sanskrit recitation
-  const speakSanskritVerse = () => {
+  // Primary Hindi Audio Narration (User requirement: Hindi audio in all shlokas)
+  const speakHindiNarration = () => {
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
     window.speechSynthesis.cancel();
 
-    const textToSpeak = currentTrack.text || currentTrack.title;
-    const utterance = new SpeechSynthesisUtterance(textToSpeak);
-    utterance.rate = playbackSpeed * 0.9;
-    utterance.pitch = 1.0;
+    // Prioritize Hindi translation & meaning over Sanskrit text
+    const textToSpeak = currentTrack.translation_hi || 
+      currentTrack.translation || 
+      `अध्याय ${currentTrack.chapterNumber || ''} श्लोक ${currentTrack.verseNumber || ''} का हिंदी भावार्थ: ` + (currentTrack.title || '');
 
-    // Try finding a Hindi or Sanskrit voice
+    const utterance = new SpeechSynthesisUtterance(textToSpeak);
+    utterance.rate = playbackSpeed * 0.95;
+    utterance.pitch = 1.0;
+    utterance.lang = 'hi-IN';
+
+    // Prioritize high quality Hindi voice
     const voices = window.speechSynthesis.getVoices();
-    const hiVoice = voices.find(v => v.lang.includes('hi') || v.lang.includes('sa') || v.name.includes('Hindi'));
+    const hiVoice = voices.find(v => v.lang.includes('hi') || v.name.toLowerCase().includes('hindi') || v.lang.startsWith('hi'));
     if (hiVoice) utterance.voice = hiVoice;
 
     utterance.onstart = () => setIsSpeechPlaying(true);
@@ -140,8 +146,9 @@ export default function FloatingAudioPlayer() {
     playTrack({
       chapterNumber: ch,
       verseNumber: nextVerse,
-      subtitle: `भगवद्गीता • अध्याय ${ch}, श्लोक ${nextVerse}`,
-      title: `अध्याय ${ch}, श्लोक ${nextVerse} पाठ`
+      subtitle: `भगवद्गीता • अध्याय ${ch}, श्लोक ${nextVerse} (हिंदी भावार्थ)`,
+      title: `अध्याय ${ch}, श्लोक ${nextVerse} हिंदी व्याख्या`,
+      isHindiAudio: true,
     });
   };
 
@@ -151,8 +158,9 @@ export default function FloatingAudioPlayer() {
     playTrack({
       chapterNumber: ch,
       verseNumber: prevVerse,
-      subtitle: `भगवद्गीता • अध्याय ${ch}, श्लोक ${prevVerse}`,
-      title: `अध्याय ${ch}, श्लोक ${prevVerse} पाठ`
+      subtitle: `भगवद्गीता • अध्याय ${ch}, श्लोक ${prevVerse} (हिंदी भावार्थ)`,
+      title: `अध्याय ${ch}, श्लोक ${prevVerse} हिंदी व्याख्या`,
+      isHindiAudio: true,
     });
   };
 
@@ -172,33 +180,38 @@ export default function FloatingAudioPlayer() {
 
       <div
         id="sticky-audio-bar"
-        className={`fixed bottom-4 left-4 right-4 max-w-4xl mx-auto bg-white/95 backdrop-blur-md border border-gray-200/90 shadow-floating-player rounded-2xl z-40 transition-all duration-300 ${
-          isPlayerExpanded ? 'p-5' : 'p-3'
+        className={`fixed bottom-2 sm:bottom-4 left-2 right-2 sm:left-4 sm:right-4 max-w-4xl mx-auto bg-white/95 backdrop-blur-md border border-gray-200/90 shadow-floating-player rounded-2xl z-40 transition-all duration-300 ${
+          isPlayerExpanded ? 'p-4 sm:p-5' : 'p-2.5 sm:p-3'
         }`}
       >
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center justify-between gap-2 sm:gap-3">
           
           {/* TRACK INFO LEFT */}
-          <div className="flex items-center space-x-3 w-1/3 min-w-0">
+          <div className="flex items-center space-x-2 sm:space-x-3 w-5/12 sm:w-1/3 min-w-0">
             <Link
-              href={currentTrack.chapterNumber ? `/bhagavad-gita/chapter-${currentTrack.chapterNumber}/verse-${currentTrack.verseNumber}` : '/'}
-              className="w-10 h-10 rounded-xl bg-saffron-50 text-saffron-600 flex-shrink-0 flex items-center justify-center font-bold shadow-sm hover:scale-105 transition-transform"
+              href={currentTrack.chapterNumber ? `/bhagavad-gita/chapter/${currentTrack.chapterNumber}/verse/${currentTrack.verseNumber}` : '/'}
+              className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-saffron-50 text-saffron-600 flex-shrink-0 flex items-center justify-center font-bold shadow-sm hover:scale-105 transition-transform"
             >
-              <span className="text-xl font-devanagari select-none">ॐ</span>
+              <span className="text-base sm:text-xl font-devanagari select-none">ॐ</span>
             </Link>
             <div className="min-w-0">
-              <h5 className="text-xs sm:text-sm font-semibold text-gray-900 truncate font-devanagari">
-                {currentTrack.title}
-              </h5>
-              <p className="text-[10px] sm:text-xs text-gray-500 truncate">
-                {currentTrack.subtitle}
+              <div className="flex items-center gap-1">
+                <span className="px-1.5 py-0.2 text-[9px] font-bold rounded bg-amber-100 text-amber-800">
+                  हिंदी
+                </span>
+                <h5 className="text-xs sm:text-sm font-semibold text-gray-900 truncate font-devanagari">
+                  {currentTrack.title}
+                </h5>
+              </div>
+              <p className="text-[10px] sm:text-xs text-gray-500 truncate font-devanagari">
+                {currentTrack.subtitle || 'श्रीमद्भगवद्गीता हिंदी ऑडियो'}
               </p>
             </div>
           </div>
 
           {/* CENTER PLAYBACK CONTROLS */}
-          <div className="flex flex-col items-center justify-center space-y-1 w-1/3">
-            <div className="flex items-center space-x-3 sm:space-x-4">
+          <div className="flex flex-col items-center justify-center space-y-1 w-4/12 sm:w-1/3">
+            <div className="flex items-center space-x-2 sm:space-x-4">
               <button
                 onClick={handlePrev}
                 className="text-gray-400 hover:text-gray-700 text-xs p-1 transition-colors"
@@ -209,13 +222,13 @@ export default function FloatingAudioPlayer() {
 
               <button
                 onClick={togglePlay}
-                className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-saffron-600 text-white flex items-center justify-center hover:bg-saffron-700 transition-all shadow-md hover:scale-105 active:scale-95"
-                title={isPlaying ? "Pause" : "Play"}
+                className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-saffron-600 text-white flex items-center justify-center hover:bg-saffron-700 transition-all shadow-md hover:scale-105 active:scale-95"
+                title={isPlaying ? "Pause" : "Play Hindi Audio"}
               >
                 {isPlaying ? (
-                  <Pause className="w-4 h-4 fill-current" />
+                  <Pause className="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-current" />
                 ) : (
-                  <Play className="w-4 h-4 fill-current ml-0.5" />
+                  <Play className="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-current ml-0.5" />
                 )}
               </button>
 
@@ -229,7 +242,7 @@ export default function FloatingAudioPlayer() {
             </div>
 
             {/* Progress Bar & Timing */}
-            <div className="w-full max-w-xs flex items-center space-x-2">
+            <div className="w-full max-w-xs flex items-center space-x-1 sm:space-x-2">
               <span className="text-[9px] text-gray-400 hidden sm:inline">
                 {formatTime(currentTime)}
               </span>
@@ -248,13 +261,13 @@ export default function FloatingAudioPlayer() {
             </div>
           </div>
 
-          {/* RIGHT ACTIONS: VOLUME, SPEED, BOOKMARK */}
-          <div className="flex items-center justify-end space-x-1 sm:space-x-2 w-1/3 text-gray-500">
+          {/* RIGHT ACTIONS: VOLUME, SPEED, HINDI NARRATION */}
+          <div className="flex items-center justify-end space-x-1 sm:space-x-2 w-3/12 sm:w-1/3 text-gray-500">
             {/* Speed menu */}
             <div className="relative">
               <button
                 onClick={() => setSpeedMenuOpen(!speedMenuOpen)}
-                className="px-2 py-1 rounded-full text-[11px] font-medium text-gray-600 hover:bg-gray-100 flex items-center space-x-1"
+                className="px-1.5 sm:px-2 py-1 rounded-full text-[10px] sm:text-[11px] font-medium text-gray-600 hover:bg-gray-100 flex items-center"
                 title="Playback Speed"
               >
                 <span>{playbackSpeed}x</span>
@@ -279,15 +292,15 @@ export default function FloatingAudioPlayer() {
               )}
             </div>
 
-            {/* Sanskrit Recitation Voice Button */}
+            {/* Hindi Voice Narration Trigger Button */}
             <button
-              onClick={speakSanskritVerse}
-              className={`p-1.5 rounded-full transition-colors hidden sm:inline-block ${
+              onClick={speakHindiNarration}
+              className={`p-1.5 rounded-full transition-colors hidden sm:inline-flex items-center gap-1 ${
                 isSpeechPlaying ? 'text-saffron-600 bg-saffron-50' : 'hover:text-gray-800'
               }`}
-              title="Sanskrit Pronunciation Recitation"
+              title="हिंदी व्याख्या व भावार्थ सुनें (Hindi Voice Narration)"
             >
-              <Sparkles className="w-3.5 h-3.5" />
+              <Headphones className="w-3.5 h-3.5" />
             </button>
 
             {/* Volume Toggle */}
@@ -318,33 +331,12 @@ export default function FloatingAudioPlayer() {
                 }`}
                 title={bookmarked ? t.bookmarked : t.bookmark}
               >
-                <Bookmark className={`w-4 h-4 ${bookmarked ? 'fill-current' : ''}`} />
+                <Bookmark className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${bookmarked ? 'fill-current' : ''}`} />
               </button>
-            )}
-
-            {/* View Full Verse Link */}
-            {currentTrack.chapterNumber && (
-              <Link
-                href={`/bhagavad-gita/chapter-${currentTrack.chapterNumber}/verse-${currentTrack.verseNumber}`}
-                className="p-1.5 hover:text-saffron-600 text-gray-400 transition-colors hidden sm:inline-block"
-                title="Open Verse Page"
-              >
-                <Maximize2 className="w-3.5 h-3.5" />
-              </Link>
             )}
           </div>
         </div>
-
-        {/* EXPANDED LYRICS / SHLOKA DISPLAY */}
-        {isPlayerExpanded && currentTrack.text && (
-          <div className="mt-4 pt-4 border-t border-gray-100 text-center font-devanagari">
-            <blockquote className="text-base sm:text-lg font-semibold text-gray-900 leading-relaxed">
-              "{currentTrack.text}"
-            </blockquote>
-          </div>
-        )}
       </div>
     </>
   );
 }
-

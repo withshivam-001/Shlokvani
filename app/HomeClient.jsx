@@ -61,11 +61,13 @@ export default function HomeClient({ chapters, dailyVerse, popularVerses, topics
     } else {
       playTrack({
         title: heroVerse.text.split('\n')[0],
-        subtitle: `भगवद्गीता • अध्याय ${heroVerse.chapter_number}, श्लोक ${heroVerse.verse_number}`,
+        subtitle: `भगवद्गीता • अध्याय ${heroVerse.chapter_number}, श्लोक ${heroVerse.verse_number} (हिंदी भावार्थ)`,
         audioUrl: heroVerse.audio_url,
         chapterNumber: heroVerse.chapter_number,
         verseNumber: heroVerse.verse_number,
-        text: heroVerse.text
+        text: heroVerse.text,
+        translation_hi: heroVerse.translation_hi,
+        isHindiAudio: true,
       });
     }
   };
@@ -503,11 +505,13 @@ export default function HomeClient({ chapters, dailyVerse, popularVerses, topics
                         onClick={() => {
                           playTrack({
                             title: v.text.split('\n')[0],
-                            subtitle: `भगवद्गीता • अध्याय ${v.chapter_number}, श्लोक ${v.verse_number}`,
+                            subtitle: `भगवद्गीता • अध्याय ${v.chapter_number}, श्लोक ${v.verse_number} (हिंदी भावार्थ)`,
                             audioUrl: v.audio_url,
                             chapterNumber: v.chapter_number,
                             verseNumber: v.verse_number,
-                            text: v.text
+                            text: v.text,
+                            translation_hi: v.translation_hi,
+                            isHindiAudio: true,
                           });
                         }}
                         className="w-11 h-11 rounded-full bg-saffron-50 text-saffron-600 group-hover:bg-saffron-600 group-hover:text-white flex items-center justify-center shrink-0 transition-all shadow-sm"

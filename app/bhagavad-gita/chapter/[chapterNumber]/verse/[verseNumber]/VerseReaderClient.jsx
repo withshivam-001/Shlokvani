@@ -91,11 +91,13 @@ export default function VerseReaderClient({ verse, chapter, prevVerse, nextVerse
     } else {
       playTrack({
         title: verse.text.split('\n')[0],
-        subtitle: `भगवद्गीता • अध्याय ${chNum}, श्लोक ${vNum}`,
+        subtitle: `भगवद्गीता • अध्याय ${chNum}, श्लोक ${vNum} (हिंदी भावार्थ)`,
         audioUrl: verse.audio_url,
         chapterNumber: chNum,
         verseNumber: vNum,
-        text: verse.text
+        text: verse.text,
+        translation_hi: verse.translation_hi,
+        isHindiAudio: true,
       });
     }
   };
@@ -203,7 +205,7 @@ export default function VerseReaderClient({ verse, chapter, prevVerse, nextVerse
               }`}
             >
               {isThisPlaying ? <Pause className="w-3.5 h-3.5 fill-current" /> : <Play className="w-3.5 h-3.5 fill-current" />}
-              <span className="hidden sm:inline">{isThisPlaying ? 'पॉज करें' : t.listen_audio}</span>
+              <span className="hidden sm:inline">{isThisPlaying ? 'पॉज करें' : 'हिंदी ऑडियो'}</span>
             </button>
 
             {/* Bookmark */}
