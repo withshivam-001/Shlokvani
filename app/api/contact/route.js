@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 import { saveContact } from '@/lib/contactStorage';
 import { sendContactAlert } from '@/lib/emailService';
 
+export const dynamic = 'force-dynamic';
+
 export async function POST(req) {
   try {
     const body = await req.json();

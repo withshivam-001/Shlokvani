@@ -33,7 +33,13 @@ export default function ContactPage() {
         body: JSON.stringify(formData),
       });
 
-      const data = await res.json();
+      let data;
+      const responseText = await res.text();
+      try {
+        data = JSON.parse(responseText);
+      } catch (parseErr) {
+        throw new Error('सर्वर से अमान्य उत्तर प्राप्त हुआ। कृपया थोड़ी देर बाद पुनः प्रयास करें।');
+      }
 
       if (!res.ok || !data.success) {
         throw new Error(data.error || 'संदेश भेजने में त्रुटि हुई। कृपया पुनः प्रयास करें।');

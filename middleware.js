@@ -21,6 +21,8 @@ const isPublicRoute = createRouteMatcher([
   '/api/search(.*)',
   '/api/daily-verse(.*)',
   '/api/topics(.*)',
+  '/api/contact(.*)',
+  '/api/auth/sync(.*)',
 ]);
 
 const isAdminRoute = createRouteMatcher([
