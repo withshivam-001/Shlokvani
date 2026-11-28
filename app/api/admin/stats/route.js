@@ -3,6 +3,8 @@ import { getTranslationStats, getAllChapters } from '@/lib/gitaService';
 import { isDbConnected } from '@/lib/mongodb';
 import { checkIsAdmin } from '@/lib/adminAuth';
 
+export const dynamic = 'force-dynamic';
+
 export async function GET() {
   try {
     const isAdmin = await checkIsAdmin();

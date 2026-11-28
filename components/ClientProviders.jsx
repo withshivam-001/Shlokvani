@@ -6,6 +6,7 @@ import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import FloatingAudioPlayer from '@/components/FloatingAudioPlayer';
 import VerseOfDayWidget from '@/components/VerseOfDayWidget';
+import FloatingDonationWidget from '@/components/FloatingDonationWidget';
 import SearchModal from '@/components/SearchModal';
 import CinematicIntro from '@/components/CinematicIntro';
 
@@ -26,8 +27,8 @@ export default function ClientProviders({ children, initialDailyVerse }) {
       <Footer />
       <FloatingAudioPlayer />
       <VerseOfDayWidget initialVerse={initialDailyVerse} />
+      <FloatingDonationWidget />
       <SearchModal />
     </>
   );
 }
-

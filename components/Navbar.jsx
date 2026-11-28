@@ -1,252 +1,294 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
-  Search, 
-  Globe, 
-  Menu, 
-  X, 
-  Bookmark, 
-  Sun, 
-  Moon, 
-  Play, 
-  Sparkles,
-  BookOpen,
-  Share2,
-  Sliders,
-  Check,
-  User,
-  LayoutDashboard,
-  ShieldCheck,
-  LogIn
+  Search, Globe, Menu, X, Bookmark, Play,
+  Check, LayoutDashboard, ShieldCheck, LogIn,
+  Instagram, Heart, ChevronDown
 } from 'lucide-react';
-import { 
-  SignedIn, 
-  SignedOut, 
-  UserButton, 
-  SignInButton, 
-  useUser 
-} from '@clerk/nextjs';
+import { SignedIn, SignedOut, UserButton, useUser } from '@clerk/nextjs';
 import { useStore } from '@/store/useStore';
 import { LANGUAGES, getTranslation } from '@/lib/i18n';
 import Logo from '@/components/Logo';
 
+// Primary links shown directly in the nav bar (left side)
+const PRIMARY_LINKS = [
+  { href: '/',                       label: 'होम' },
+  { href: '/bhagavad-gita',          label: 'भगवद्गीता' },
+  { href: '/bhagavad-gita/chapters', label: 'अध्याय' },
+  { href: '/wisdom',                  label: 'ज्ञान' },
+  { href: '/topics',                  label: 'विषय' },
+  { href: '/about',                   label: 'परिचय' },
+];
+
+// Extra links shown inside "और ▾" dropdown
+const MORE_LINKS = [
+  { href: '/daily-verse', label: 'आज का श्लोक (Daily Verse)' },
+  { href: '/donate',      label: '🕉️ दान सेवा (Donate)', highlight: true },
+  { href: '/bookmarks',   label: 'सहेजे श्लोक (Bookmarks)' },
+];
+
+// All links for mobile drawer
+const ALL_MOBILE_LINKS = [
+  { href: '/',                       label: 'होम (Home)' },
+  { href: '/bhagavad-gita',          label: 'भगवद्गीता (Bhagavad Gita)' },
+  { href: '/bhagavad-gita/chapters', label: 'सम्पूर्ण अध्याय (All Chapters)' },
+  { href: '/wisdom',                  label: 'ज्ञान सागर (Wisdom)' },
+  { href: '/topics',                  label: 'विषय अनुक्रमणिका (Topics)' },
+  { href: '/daily-verse',             label: 'आज का श्लोक (Daily Verse)' },
+  { href: '/about',                   label: 'परिचय (About)' },
+];
+
 export default function Navbar() {
   const pathname = usePathname();
   const { user } = useUser();
-  const { 
-    language, 
-    setLanguage, 
-    openSearch, 
-    bookmarks, 
-    playTrack,
-    replayIntro 
-  } = useStore();
+  const { language, setLanguage, openSearch, bookmarks, playTrack } = useStore();
 
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [langMenuOpen, setLangMenuOpen] = useState(false);
+  const [isScrolled,     setIsScrolled]     = useState(false);
+  const [mobileOpen,     setMobileOpen]     = useState(false);
+  const [langOpen,       setLangOpen]       = useState(false);
+  const [moreOpen,       setMoreOpen]       = useState(false);
+
+  const langRef = useRef(null);
+  const moreRef = useRef(null);
 
   const t = getTranslation(language);
+  const instagramUrl = process.env.NEXT_PUBLIC_INSTAGRAM_URL || 'https://www.instagram.com/shlokvani';
 
-  // Check if current logged-in user is admin
-  const isAdmin = user?.publicMetadata?.role === 'admin';
+  // Admin check
+  const userEmail      = user?.primaryEmailAddress?.emailAddress?.toLowerCase();
+  const adminEmails    = (process.env.NEXT_PUBLIC_ADMIN_EMAILS || '2k24.mca2413945@gmail.com')
+                          .toLowerCase().split(',').map(e => e.trim());
+  const isAdmin = user?.publicMetadata?.role === 'admin' || (userEmail && adminEmails.includes(userEmail));
 
+  // Scroll shadow
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 15);
-    };
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
+    const onScroll = () => setIsScrolled(window.scrollY > 15);
+    window.addEventListener('scroll', onScroll);
+    return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  // Close mobile drawer on route change
+  // Close drawer & dropdowns on route change
   useEffect(() => {
-    setMobileMenuOpen(false);
-    setLangMenuOpen(false);
+    setMobileOpen(false);
+    setLangOpen(false);
+    setMoreOpen(false);
   }, [pathname]);
 
-  const navLinks = [
-    { href: '/', label: t.nav_home },
-    { href: '/bhagavad-gita', label: t.nav_gita },
-    { href: '/bhagavad-gita/chapters', label: t.nav_chapters },
-    { href: '/wisdom', label: t.nav_wisdom },
-    { href: '/topics', label: t.nav_topics },
-    { href: '/about', label: t.nav_about },
-  ];
+  // Close dropdowns on outside click
+  useEffect(() => {
+    const handler = (e) => {
+      if (langRef.current && !langRef.current.contains(e.target)) setLangOpen(false);
+      if (moreRef.current && !moreRef.current.contains(e.target)) setMoreOpen(false);
+    };
+    document.addEventListener('mousedown', handler);
+    return () => document.removeEventListener('mousedown', handler);
+  }, []);
+
+  const active = (href) =>
+    pathname === href || (href !== '/' && pathname.startsWith(href));
+
+  const linkCls = (href) =>
+    `px-2.5 py-1.5 rounded-full text-xs font-medium transition-all whitespace-nowrap ${
+      active(href)
+        ? 'text-saffron-600 bg-saffron-50 font-semibold'
+        : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'
+    }`;
 
   return (
     <>
       <header
         className={`sticky top-0 z-40 transition-all duration-300 ${
-          isScrolled 
-            ? 'bg-white/95 backdrop-blur-md border-b border-gray-200/80 shadow-sm' 
+          isScrolled
+            ? 'bg-white/95 backdrop-blur-md border-b border-gray-200/80 shadow-sm'
             : 'bg-white/90 backdrop-blur-sm border-b border-gray-100'
         }`}
       >
+        {/* ── MAIN BAR ── */}
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between relative">
-          
-          {/* LEFT AREA: DESKTOP NAV / MOBILE HAMBURGER */}
-          <div className="flex items-center space-x-2">
-            {/* Mobile Hamburger Button */}
+
+          {/* ══════════════ LEFT — Nav Links ══════════════ */}
+          <div className="flex items-center gap-2">
+
+            {/* Mobile hamburger */}
             <button
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="md:hidden p-2 rounded-xl text-gray-700 hover:bg-gray-100 focus:outline-none transition-colors"
+              onClick={() => setMobileOpen(!mobileOpen)}
+              className="lg:hidden p-2 rounded-xl text-gray-700 hover:bg-gray-100 transition-colors"
               aria-label="Toggle menu"
             >
-              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
 
-            {/* Desktop Left Nav Links */}
-            <nav className="hidden md:flex items-center space-x-1 lg:space-x-1.5">
-              {navLinks.map((link) => {
-                const isActive = pathname === link.href || (link.href !== '/' && pathname.startsWith(link.href));
-                return (
-                  <Link
-                    key={link.href}
-                    href={link.href}
-                    className={`px-2.5 lg:px-3 py-1.5 rounded-full text-xs lg:text-sm font-medium transition-colors ${
-                      isActive
-                        ? 'text-saffron-600 bg-saffron-50 font-semibold'
-                        : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'
-                    }`}
-                  >
-                    {link.label}
-                  </Link>
-                );
-              })}
+            {/* Desktop primary links */}
+            <nav className="hidden lg:flex items-center gap-0.5">
+              {PRIMARY_LINKS.map(link => (
+                <Link key={link.href} href={link.href} className={linkCls(link.href)}>
+                  {link.label}
+                </Link>
+              ))}
+
+              {/* "और ▾" dropdown */}
+              <div className="relative" ref={moreRef}>
+                <button
+                  onClick={() => setMoreOpen(!moreOpen)}
+                  className="flex items-center gap-1 px-2.5 py-1.5 rounded-full text-xs font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100 transition-all"
+                >
+                  <span>और</span>
+                  <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${moreOpen ? 'rotate-180' : ''}`} />
+                </button>
+
+                <AnimatePresence>
+                  {moreOpen && (
+                    <motion.div
+                      initial={{ opacity: 0, y: 6, scale: 0.97 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: 6, scale: 0.97 }}
+                      transition={{ duration: 0.14 }}
+                      className="absolute left-0 top-full mt-2 w-52 bg-white rounded-2xl shadow-xl border border-gray-100 p-2 z-50 space-y-0.5"
+                    >
+                      <p className="px-3 py-1 text-[10px] font-bold text-gray-400 uppercase tracking-widest">
+                        अधिक पृष्ठ
+                      </p>
+                      {MORE_LINKS.map(link => (
+                        <Link
+                          key={link.href}
+                          href={link.href}
+                          onClick={() => setMoreOpen(false)}
+                          className={`block px-3 py-2.5 rounded-xl text-xs font-medium transition-colors ${
+                            link.highlight
+                              ? 'text-amber-900 bg-amber-50 hover:bg-amber-100 font-semibold border border-amber-100'
+                              : active(link.href)
+                              ? 'text-saffron-700 bg-saffron-50 font-semibold'
+                              : 'text-gray-700 hover:bg-gray-50'
+                          }`}
+                        >
+                          {link.label}
+                        </Link>
+                      ))}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
             </nav>
           </div>
 
-          {/* EXACT CENTERED LOGO */}
-          <div className="absolute left-1/2 transform -translate-x-1/2 flex items-center justify-center cursor-pointer select-none">
-            <Link href="/" className="flex items-center space-x-2 group">
+          {/* ══════════════ CENTER — Logo (absolute) ══════════════ */}
+          <div className="absolute left-1/2 -translate-x-1/2 flex items-center justify-center select-none pointer-events-auto">
+            <Link href="/" className="flex items-center group">
               <Logo className="w-auto h-7 sm:h-9" textClassName="h-8 sm:h-11 w-auto object-contain" />
             </Link>
           </div>
 
-          {/* RIGHT ACTIONS: SEARCH, BOOKMARKS, LANG, DASHBOARD, AUTH */}
-          <div className="flex items-center space-x-1 sm:space-x-2">
-            {/* Global Search Button */}
+          {/* ══════════════ RIGHT — Action Icons ══════════════ */}
+          <div className="flex items-center gap-1 sm:gap-1.5">
+
+            {/* Search */}
             <button
               onClick={openSearch}
               className="p-2 rounded-full text-gray-600 hover:text-gray-900 hover:bg-gray-100 transition-colors"
-              title={t.search_title}
               aria-label="Search"
+              title="Search"
             >
-              <Search className="w-4 h-4 sm:w-5 sm:h-5 text-gray-600" />
+              <Search className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
             </button>
 
-            {/* Bookmarks Link with counter badge (Hidden on smallest screens to prevent overflow) */}
-            <Link
-              href="/bookmarks"
-              className="relative p-2 rounded-full text-gray-600 hover:text-gray-900 hover:bg-gray-100 transition-colors hidden xs:inline-flex"
-              title={t.nav_bookmarks}
+            {/* Instagram */}
+            <a
+              href={instagramUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="p-2 rounded-full text-gray-500 hover:text-pink-600 hover:bg-pink-50 transition-colors hidden sm:flex items-center justify-center"
+              title="Instagram"
+              aria-label="Instagram"
             >
-              <Bookmark className="w-4 h-4 sm:w-5 sm:h-5 text-gray-600" />
-              {bookmarks && bookmarks.length > 0 && (
-                <span className="absolute top-1 right-1 w-4 h-4 rounded-full bg-saffron-600 text-[10px] text-white flex items-center justify-center font-bold">
-                  {bookmarks.length}
-                </span>
-              )}
-            </Link>
+              <Instagram className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
+            </a>
 
-            {/* Language Selector Dropdown */}
-            <div className="relative">
+            {/* Language picker */}
+            <div className="relative hidden sm:block" ref={langRef}>
               <button
-                onClick={() => setLangMenuOpen(!langMenuOpen)}
-                className="px-2 sm:px-2.5 py-1 text-xs font-semibold rounded-full border border-gray-300 text-gray-700 hover:bg-gray-50 transition-colors flex items-center space-x-1"
-                title="Change Language"
+                onClick={() => setLangOpen(!langOpen)}
+                className="flex items-center gap-1 px-2 py-1 rounded-full border border-gray-300 text-gray-700 hover:bg-gray-50 transition-colors text-[11px] font-semibold"
+                title="Language"
               >
-                <Globe className="w-3.5 h-3.5 text-gray-500" />
-                <span className="uppercase text-[11px] sm:text-xs">{language}</span>
+                <Globe className="w-3.5 h-3.5 text-gray-500 shrink-0" />
+                <span className="uppercase">{language}</span>
               </button>
 
               <AnimatePresence>
-                {langMenuOpen && (
+                {langOpen && (
                   <motion.div
-                    initial={{ opacity: 0, y: 10, scale: 0.95 }}
+                    initial={{ opacity: 0, y: 8, scale: 0.95 }}
                     animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: 10, scale: 0.95 }}
-                    className="absolute right-0 mt-2 w-60 sm:w-64 max-h-80 overflow-y-auto bg-white rounded-2xl shadow-xl border border-gray-100 p-2 z-50 divide-y divide-gray-50"
+                    exit={{ opacity: 0, y: 8, scale: 0.95 }}
+                    transition={{ duration: 0.14 }}
+                    className="absolute right-0 top-full mt-2 w-60 max-h-80 overflow-y-auto bg-white rounded-2xl shadow-xl border border-gray-100 p-2 z-50"
                   >
-                    <div className="px-3 py-2 text-xs font-bold text-gray-400 uppercase tracking-wider">
-                      Select Language / भाषा चुनें
-                    </div>
-                    <div className="py-1">
-                      {LANGUAGES.map((lang) => {
-                        const isSelected = language === lang.code;
-                        return (
-                          <button
-                            key={lang.code}
-                            onClick={() => {
-                              setLanguage(lang.code);
-                              setLangMenuOpen(false);
-                            }}
-                            className={`w-full text-left px-3 py-2 rounded-xl text-xs flex items-center justify-between transition-colors ${
-                              isSelected 
-                                ? 'bg-saffron-50 text-saffron-700 font-semibold' 
-                                : 'text-gray-700 hover:bg-gray-50'
-                            }`}
-                          >
-                            <div className="flex items-center space-x-2">
-                              <span>{lang.flag}</span>
-                              <span className="font-medium">{lang.name}</span>
-                              <span className="text-gray-400 text-[11px]">({lang.englishName})</span>
-                            </div>
-                            {isSelected && <Check className="w-3.5 h-3.5 text-saffron-600" />}
-                          </button>
-                        );
-                      })}
-                    </div>
+                    <p className="px-3 py-1.5 text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">
+                      Select Language / भाषा
+                    </p>
+                    {LANGUAGES.map(lang => {
+                      const sel = language === lang.code;
+                      return (
+                        <button
+                          key={lang.code}
+                          onClick={() => { setLanguage(lang.code); setLangOpen(false); }}
+                          className={`w-full text-left px-3 py-2 rounded-xl text-xs flex items-center justify-between transition-colors ${
+                            sel ? 'bg-saffron-50 text-saffron-700 font-semibold' : 'text-gray-700 hover:bg-gray-50'
+                          }`}
+                        >
+                          <div className="flex items-center gap-2">
+                            <span>{lang.flag}</span>
+                            <span className="font-medium">{lang.name}</span>
+                            <span className="text-gray-400 text-[10px]">({lang.englishName})</span>
+                          </div>
+                          {sel && <Check className="w-3.5 h-3.5 text-saffron-600 shrink-0" />}
+                        </button>
+                      );
+                    })}
                   </motion.div>
                 )}
               </AnimatePresence>
             </div>
 
-            {/* Quick Listen Hindi Audio Pill (Hidden on mobile) */}
+            {/* Hindi Audio pill – xl+ only */}
             <button
-              onClick={() => {
-                playTrack({
-                  title: 'कर्मण्येवाधिकारस्ते मा फलेषु कदाचन।',
-                  subtitle: 'श्रीमद्भगवद्गीता • अध्याय 2, श्लोक 47 (हिंदी भावार्थ)',
-                  audioUrl: 'https://archive.org/download/SrimadBhagavadGita_201712/Srimad%20Bhagavad%20Gita/03%20Sankhya%20Yogam.mp3',
-                  chapterNumber: 2,
-                  verseNumber: 47,
-                  text: 'कर्मण्येवाधिकारस्ते मा फलेषु कदाचन। मा कर्मफलहेतुर्भूर्मा ते सङ्गोऽस्त्वकर्मणि॥',
-                  translation_hi: 'तुम्हारा अधिकार केवल कर्म करने में है, उसके फलों में कभी नहीं। इसलिए तुम फल की इच्छा से कर्म मत करो और न ही कर्म न करने में तुम्हारी आसक्ति हो।'
-                });
-              }}
-              className="hidden lg:inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-full bg-saffron-600 hover:bg-saffron-700 text-white text-xs font-medium transition-all shadow-sm hover:shadow"
+              onClick={() => playTrack({
+                title: 'कर्मण्येवाधिकारस्ते मा फलेषु कदाचन।',
+                subtitle: 'श्रीमद्भगवद्गीता • अध्याय 2, श्लोक 47',
+                audioUrl: 'https://archive.org/download/SrimadBhagavadGita_201712/Srimad%20Bhagavad%20Gita/03%20Sankhya%20Yogam.mp3',
+                chapterNumber: 2, verseNumber: 47,
+                text: 'कर्मण्येवाधिकारस्ते मा फलेषु कदाचन।',
+                translation_hi: 'तुम्हारा अधिकार केवल कर्म करने में है, उसके फलों में कभी नहीं।',
+              })}
+              className="hidden xl:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-saffron-600 hover:bg-saffron-700 text-white text-xs font-medium shadow-sm transition-all shrink-0"
             >
               <Play className="w-3 h-3 fill-current" />
-              <span>हिंदी ऑडियो</span>
+              <span>ऑडियो</span>
             </button>
 
-            {/* CLERK AUTHENTICATION SECTION */}
+            {/* ── Auth ── */}
             <SignedIn>
-              {/* Dashboard Link */}
               <Link
                 href="/dashboard"
-                className={`p-1.5 sm:px-2.5 sm:py-1 rounded-full text-xs font-medium transition-colors flex items-center gap-1.5 ${
+                className={`hidden sm:flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium transition-colors ${
                   pathname.startsWith('/dashboard')
                     ? 'bg-saffron-50 text-saffron-700 font-semibold'
                     : 'text-gray-700 hover:bg-gray-100'
                 }`}
-                title="User Dashboard"
+                title="Dashboard"
               >
-                <LayoutDashboard className="w-4 h-4 text-saffron-600" />
-                <span className="hidden sm:inline">डैशबोर्ड</span>
+                <LayoutDashboard className="w-3.5 h-3.5 text-saffron-600" />
+                <span className="hidden md:inline">डैशबोर्ड</span>
               </Link>
 
-              {/* Admin Link (Only for admins) */}
               {isAdmin && (
                 <Link
                   href="/admin"
-                  className={`hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold ${
+                  className={`hidden md:inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold transition-colors ${
                     pathname.startsWith('/admin')
                       ? 'bg-amber-100 text-amber-900'
                       : 'text-amber-700 hover:bg-amber-50'
@@ -258,14 +300,11 @@ export default function Navbar() {
                 </Link>
               )}
 
-              {/* Clerk User Avatar / Profile Button */}
-              <div className="flex items-center pl-1">
-                <UserButton 
+              <div className="flex items-center pl-0.5">
+                <UserButton
                   afterSignOutUrl="/"
                   appearance={{
-                    elements: {
-                      avatarBox: 'w-7 h-7 sm:w-8 sm:h-8 ring-2 ring-saffron-500/30 rounded-full',
-                    }
+                    elements: { avatarBox: 'w-7 h-7 ring-2 ring-saffron-500/30 rounded-full' },
                   }}
                 />
               </div>
@@ -274,107 +313,160 @@ export default function Navbar() {
             <SignedOut>
               <Link
                 href="/sign-in"
-                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-saffron-50 hover:bg-saffron-100 text-saffron-700 text-xs font-semibold transition-all border border-saffron-200"
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-saffron-50 hover:bg-saffron-100 text-saffron-700 text-xs font-semibold transition-all border border-saffron-200 whitespace-nowrap"
               >
                 <LogIn className="w-3.5 h-3.5" />
                 <span>लॉगिन</span>
               </Link>
             </SignedOut>
-
           </div>
         </div>
 
-        {/* FULLY RESPONSIVE MOBILE NAVIGATION DRAWER */}
+        {/* ══════════════ MOBILE DRAWER ══════════════ */}
         <AnimatePresence>
-          {mobileMenuOpen && (
+          {mobileOpen && (
             <motion.div
               initial={{ height: 0, opacity: 0 }}
               animate={{ height: 'auto', opacity: 1 }}
               exit={{ height: 0, opacity: 0 }}
-              className="md:hidden border-b border-gray-200 bg-white/98 backdrop-blur-md px-4 pt-2 pb-6 space-y-1 shadow-xl overflow-hidden"
+              transition={{ duration: 0.2 }}
+              className="lg:hidden border-t border-gray-200 bg-white overflow-hidden shadow-xl"
             >
-              {/* Nav links */}
-              {navLinks.map((link) => {
-                const isActive = pathname === link.href;
-                return (
-                  <Link
-                    key={link.href}
-                    href={link.href}
-                    onClick={() => setMobileMenuOpen(false)}
-                    className={`block px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors ${
-                      isActive 
-                        ? 'text-saffron-600 bg-saffron-50 font-semibold' 
-                        : 'text-gray-700 hover:bg-gray-100'
-                    }`}
-                  >
-                    {link.label}
-                  </Link>
-                );
-              })}
+              <div className="px-4 pt-3 pb-6 space-y-1">
 
-              {/* Divider & User Section */}
-              <div className="pt-3 mt-2 border-t border-gray-100 space-y-2">
-                <SignedIn>
+                {/* All page links */}
+                <div className="space-y-0.5">
+                  {ALL_MOBILE_LINKS.map(link => (
+                    <Link
+                      key={link.href}
+                      href={link.href}
+                      onClick={() => setMobileOpen(false)}
+                      className={`block px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors ${
+                        active(link.href)
+                          ? 'text-saffron-600 bg-saffron-50 font-semibold'
+                          : 'text-gray-700 hover:bg-gray-100'
+                      }`}
+                    >
+                      {link.label}
+                    </Link>
+                  ))}
+                </div>
+
+                {/* Donate & Instagram */}
+                <div className="pt-3 border-t border-gray-100 space-y-2">
                   <Link
-                    href="/dashboard"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-saffron-700 bg-saffron-50/70 hover:bg-saffron-100"
+                    href="/donate"
+                    onClick={() => setMobileOpen(false)}
+                    className="flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-semibold text-amber-900 bg-amber-50 hover:bg-amber-100 border border-amber-200/70 transition-colors"
                   >
-                    <span className="flex items-center gap-2.5 font-semibold">
-                      <LayoutDashboard className="w-4 h-4 text-saffron-600" />
-                      मेरा आध्यात्मिक डैशबोर्ड
+                    <span className="flex items-center gap-2.5">
+                      <Heart className="w-4 h-4 fill-saffron-600 text-saffron-600" />
+                      धर्म सेवा दान (Donate)
                     </span>
-                    <span className="text-[10px] bg-saffron-200/80 px-2 py-0.5 rounded-full font-bold">
-                      सक्रिय
-                    </span>
+                    <span className="text-[10px] bg-saffron-600 text-white px-2 py-0.5 rounded-full font-bold">सहयोग</span>
                   </Link>
 
-                  {isAdmin && (
-                    <Link
-                      href="/admin"
-                      onClick={() => setMobileMenuOpen(false)}
-                      className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-medium text-amber-800 bg-amber-50 hover:bg-amber-100"
-                    >
-                      <ShieldCheck className="w-4 h-4 text-amber-600" />
-                      एडमिन कंसोल (Admin)
-                    </Link>
-                  )}
-                </SignedIn>
-
-                <Link
-                  href="/bookmarks"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="px-3.5 py-2 rounded-xl text-sm font-medium text-gray-700 hover:bg-gray-100 flex items-center justify-between"
-                >
-                  <span className="flex items-center gap-2.5">
-                    <Bookmark className="w-4 h-4 text-saffron-600" />
-                    {t.nav_bookmarks}
-                  </span>
-                  {bookmarks.length > 0 && (
-                    <span className="px-2 py-0.5 rounded-full bg-saffron-100 text-saffron-700 text-xs font-bold">
-                      {bookmarks.length}
+                  <a
+                    href={instagramUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => setMobileOpen(false)}
+                    className="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-gray-700 hover:bg-pink-50 hover:text-pink-600 transition-colors"
+                  >
+                    <span className="flex items-center gap-2.5">
+                      <Instagram className="w-4 h-4 text-pink-500" />
+                      इंस्टाग्राम (Instagram)
                     </span>
-                  )}
-                </Link>
+                    <span className="text-[10px] bg-pink-100 text-pink-700 px-2 py-0.5 rounded-full font-bold">Follow</span>
+                  </a>
+                </div>
 
-                <SignedOut>
-                  <div className="pt-2 flex flex-col gap-2">
-                    <Link
-                      href="/sign-in"
-                      onClick={() => setMobileMenuOpen(false)}
-                      className="w-full text-center py-2.5 rounded-xl bg-saffron-600 text-white font-medium text-sm shadow-sm hover:bg-saffron-700"
-                    >
-                      लॉगिन करें (Sign In)
-                    </Link>
-                    <Link
-                      href="/sign-up"
-                      onClick={() => setMobileMenuOpen(false)}
-                      className="w-full text-center py-2 rounded-xl border border-gray-300 text-gray-700 font-medium text-xs hover:bg-gray-50"
-                    >
-                      नया खाता बनाएं (Sign Up)
-                    </Link>
+                {/* Language quick select */}
+                <div className="pt-3 border-t border-gray-100">
+                  <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest px-1 mb-2">भाषा / Language</p>
+                  <div className="grid grid-cols-2 gap-1.5">
+                    {LANGUAGES.slice(0, 6).map(lang => {
+                      const sel = language === lang.code;
+                      return (
+                        <button
+                          key={lang.code}
+                          onClick={() => { setLanguage(lang.code); setMobileOpen(false); }}
+                          className={`flex items-center gap-2 px-3 py-2 rounded-xl text-xs text-left transition-colors ${
+                            sel
+                              ? 'bg-saffron-50 text-saffron-700 font-semibold ring-1 ring-saffron-200'
+                              : 'text-gray-700 hover:bg-gray-100'
+                          }`}
+                        >
+                          <span>{lang.flag}</span>
+                          <span className="font-medium truncate">{lang.name}</span>
+                          {sel && <Check className="w-3 h-3 text-saffron-600 shrink-0 ml-auto" />}
+                        </button>
+                      );
+                    })}
                   </div>
-                </SignedOut>
+                </div>
+
+                {/* Auth */}
+                <div className="pt-3 border-t border-gray-100 space-y-1.5">
+                  <SignedIn>
+                    <Link
+                      href="/dashboard"
+                      onClick={() => setMobileOpen(false)}
+                      className="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold text-saffron-700 bg-saffron-50/70 hover:bg-saffron-100 transition-colors"
+                    >
+                      <span className="flex items-center gap-2.5">
+                        <LayoutDashboard className="w-4 h-4 text-saffron-600" />
+                        मेरा आध्यात्मिक डैशबोर्ड
+                      </span>
+                      <span className="text-[10px] bg-saffron-200/80 px-2 py-0.5 rounded-full font-bold">सक्रिय</span>
+                    </Link>
+
+                    {isAdmin && (
+                      <Link
+                        href="/admin"
+                        onClick={() => setMobileOpen(false)}
+                        className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-medium text-amber-800 bg-amber-50 hover:bg-amber-100 transition-colors"
+                      >
+                        <ShieldCheck className="w-4 h-4 text-amber-600" />
+                        एडमिन कंसोल (Admin)
+                      </Link>
+                    )}
+                  </SignedIn>
+
+                  <Link
+                    href="/bookmarks"
+                    onClick={() => setMobileOpen(false)}
+                    className="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-gray-700 hover:bg-gray-100 transition-colors"
+                  >
+                    <span className="flex items-center gap-2.5">
+                      <Bookmark className="w-4 h-4 text-saffron-600" />
+                      सहेजे श्लोक (Bookmarks)
+                    </span>
+                    {bookmarks.length > 0 && (
+                      <span className="px-2 py-0.5 rounded-full bg-saffron-100 text-saffron-700 text-xs font-bold">{bookmarks.length}</span>
+                    )}
+                  </Link>
+
+                  <SignedOut>
+                    <div className="flex flex-col gap-2 pt-1">
+                      <Link
+                        href="/sign-in"
+                        onClick={() => setMobileOpen(false)}
+                        className="w-full text-center py-3 rounded-xl bg-saffron-600 hover:bg-saffron-700 text-white font-semibold text-sm shadow-sm transition-colors"
+                      >
+                        लॉगिन करें (Sign In)
+                      </Link>
+                      <Link
+                        href="/sign-up"
+                        onClick={() => setMobileOpen(false)}
+                        className="w-full text-center py-2.5 rounded-xl border border-gray-300 text-gray-700 font-medium text-xs hover:bg-gray-50 transition-colors"
+                      >
+                        नया खाता बनाएं (Sign Up)
+                      </Link>
+                    </div>
+                  </SignedOut>
+                </div>
+
               </div>
             </motion.div>
           )}

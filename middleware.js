@@ -14,6 +14,8 @@ const isPublicRoute = createRouteMatcher([
   '/terms(.*)',
   '/sign-in(.*)',
   '/sign-up(.*)',
+  '/donate(.*)',
+  '/api/razorpay(.*)',
   '/api/chapters(.*)',
   '/api/verses(.*)',
   '/api/search(.*)',

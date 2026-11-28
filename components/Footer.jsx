@@ -4,12 +4,14 @@ import React from 'react';
 import Link from 'next/link';
 import { useStore } from '@/store/useStore';
 import { getTranslation } from '@/lib/i18n';
-import { Heart, Sparkles, BookOpen } from 'lucide-react';
+import { Heart, Sparkles, BookOpen, Instagram } from 'lucide-react';
 import Logo from '@/components/Logo';
 
 export default function Footer() {
   const { language } = useStore();
   const t = getTranslation(language);
+
+  const instagramUrl = process.env.NEXT_PUBLIC_INSTAGRAM_URL || 'https://www.instagram.com/shlokvani';
 
   return (
     <footer className="bg-white border-t border-gray-200 mt-auto select-none">
@@ -43,15 +45,25 @@ export default function Footer() {
             <Link href="/bookmarks" className="hover:text-saffron-600 transition-colors">
               {t.nav_bookmarks}
             </Link>
+            <Link href="/donate" className="text-saffron-700 hover:text-saffron-800 font-semibold flex items-center gap-1 transition-colors">
+              <Heart className="w-3 h-3 fill-saffron-600" />
+              <span>दान सेवा (Donate)</span>
+            </Link>
+            <a
+              href={instagramUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-pink-600 flex items-center gap-1 transition-colors"
+            >
+              <Instagram className="w-3.5 h-3.5" />
+              <span>Instagram</span>
+            </a>
             <Link href="/about" className="hover:text-saffron-600 transition-colors">
               {t.footer_about}
             </Link>
             <Link href="/contact" className="hover:text-saffron-600 transition-colors">
               {t.footer_contact}
             </Link>
-            {/* <Link href="/admin" className="hover:text-saffron-600 transition-colors text-saffron-600 font-semibold">
-              {t.nav_admin}
-            </Link> */}
           </div>
 
           {/* Copyright & Dharma motto */}
@@ -69,4 +81,3 @@ export default function Footer() {
     </footer>
   );
 }
-

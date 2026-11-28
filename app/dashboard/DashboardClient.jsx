@@ -109,6 +109,13 @@ export default function DashboardClient({ user, dailyVerse, chapters, popularVer
   // Chapter filter for saved verses
   const [selectedChapterFilter, setSelectedChapterFilter] = useState('all');
 
+  // Sync User Login & Activity with Server
+  useEffect(() => {
+    fetch('/api/auth/sync', { method: 'POST' }).catch((err) => {
+      console.warn('Sync activity warning:', err);
+    });
+  }, []);
+
   // Load Daily Tasks from LocalStorage
   useEffect(() => {
     try {

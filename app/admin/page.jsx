@@ -4,12 +4,17 @@ import { ShieldAlert, ArrowLeft, Lock, LogIn } from 'lucide-react';
 import { currentUser } from '@clerk/nextjs/server';
 import { getTranslationStats, getAllChapters, getPopularVerses } from '@/lib/gitaService';
 import { checkIsAdmin } from '@/lib/adminAuth';
+import { getAllDonations } from '@/lib/donationStorage';
+import { getAllContacts } from '@/lib/contactStorage';
+import { getAllRegisteredUsers } from '@/lib/userStorage';
 import AdminClient from './AdminClient';
 
 export const metadata = {
   title: 'एडमिन डैशबोर्ड – Shlokvani Platform Controls',
-  description: 'श्लोकवाणी प्रबंधन, अनुवाद स्थिति, 700 श्लोक सम्पादन एवं डेटा इम्पोर्ट।',
+  description: 'श्लोकवाणी प्रबंधन, दान रिकॉर्ड, संपर्क संदेश, 700 श्लोक सम्पादन एवं साधक यूज़र्स।',
 };
+
+export const dynamic = 'force-dynamic';
 
 export default async function AdminPage() {
   const isAdmin = await checkIsAdmin();
@@ -77,16 +82,24 @@ export default async function AdminPage() {
     );
   }
 
-  // Admin verified
-  const stats = await getTranslationStats();
-  const chapters = await getAllChapters();
-  const sampleVerses = await getPopularVerses(15);
+  // Admin verified - load real-time collections
+  const [stats, chapters, sampleVerses, donations, contacts, users] = await Promise.all([
+    getTranslationStats(),
+    getAllChapters(),
+    getPopularVerses(15),
+    getAllDonations(),
+    getAllContacts(),
+    getAllRegisteredUsers(),
+  ]);
 
   return (
     <AdminClient
       stats={stats}
       chapters={chapters}
       initialVerses={sampleVerses}
+      initialDonations={donations}
+      initialContacts={contacts}
+      initialUsers={users}
     />
   );
 }
