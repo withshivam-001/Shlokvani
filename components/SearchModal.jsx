@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Search, X, BookOpen, ArrowRight, Sparkles, Filter, Play } from 'lucide-react';
 import { useStore } from '@/store/useStore';
-import { getTranslation } from '@/lib/i18n';
+import { getTranslation, pickDatasetText } from '@/lib/i18n';
 
 export default function SearchModal() {
   const { isSearchOpen, closeSearch, language, playTrack } = useStore();
@@ -105,10 +105,10 @@ export default function SearchModal() {
               onChange={(e) => setSelectedChapter(e.target.value)}
               className="bg-gray-50 border border-gray-200 rounded-lg px-2.5 py-1 text-xs text-gray-700 focus:outline-none focus:border-saffron-500"
             >
-              <option value="all">सभी 18 अध्याय (All Chapters)</option>
+              <option value="all">{t.search_all_chapters}</option>
               {[...Array(18)].map((_, i) => (
                 <option key={i + 1} value={i + 1}>
-                  अध्याय {i + 1} (Chapter {i + 1})
+                  {t.chapter} {i + 1}
                 </option>
               ))}
             </select>
@@ -139,7 +139,7 @@ export default function SearchModal() {
           {isLoading && (
             <div className="py-8 text-center text-xs text-gray-400 flex items-center justify-center space-x-2">
               <div className="w-4 h-4 rounded-full border-2 border-saffron-500 border-t-transparent animate-spin" />
-              <span>खोज जारी है... (Searching sacred verses...)</span>
+              <span>{t.search_loading}</span>
             </div>
           )}
 
@@ -157,25 +157,20 @@ export default function SearchModal() {
                     className="py-3 px-2 hover:bg-gray-50 rounded-xl transition-colors group flex items-start justify-between"
                   >
                     <Link
-                      href={`/bhagavad-gita/chapter-${verse.chapter_number}/verse-${verse.verse_number}`}
+                      href={`/bhagavad-gita/chapter/${verse.chapter_number}/verse/${verse.verse_number}`}
                       onClick={closeSearch}
                       className="flex-1 pr-3"
                     >
                       <div className="flex items-center space-x-2 mb-1">
                         <span className="text-xs font-bold text-saffron-600 bg-saffron-50 px-2 py-0.5 rounded-md">
-                          अध्याय {verse.chapter_number}, श्लोक {verse.verse_number}
+                          {t.chapter} {verse.chapter_number}, {t.verse} {verse.verse_number}
                         </span>
-                        {verse.is_popular && (
-                          <span className="text-[10px] bg-gold-50 text-gold-700 px-1.5 py-0.5 rounded border border-gold-200">
-                            लोकप्रिय
-                          </span>
-                        )}
                       </div>
                       <p className="text-sm font-semibold font-devanagari text-gray-900 group-hover:text-saffron-600 transition-colors line-clamp-1">
                         {verse.text}
                       </p>
                       <p className="text-xs text-gray-500 line-clamp-2 mt-1">
-                        {language === 'en' ? verse.translation_en : verse.translation_hi}
+                        {pickDatasetText(language, verse.translation_hi, verse.translation_en)}
                       </p>
                     </Link>
 
@@ -184,7 +179,7 @@ export default function SearchModal() {
                         onClick={() => {
                           playTrack({
                             title: verse.text.split('\n')[0],
-                            subtitle: `भगवद्गीता • अध्याय ${verse.chapter_number}, श्लोक ${verse.verse_number} (हिंदी भावार्थ)`,
+                            subtitle: `${t.gita_label} • ${t.chapter} ${verse.chapter_number}, ${t.verse} ${verse.verse_number}`,
                             audioUrl: verse.audio_url,
                             chapterNumber: verse.chapter_number,
                             verseNumber: verse.verse_number,
@@ -199,7 +194,7 @@ export default function SearchModal() {
                         <Play className="w-4 h-4 fill-current" />
                       </button>
                       <Link
-                        href={`/bhagavad-gita/chapter-${verse.chapter_number}/verse-${verse.verse_number}`}
+                        href={`/bhagavad-gita/chapter/${verse.chapter_number}/verse/${verse.verse_number}`}
                         onClick={closeSearch}
                         className="p-2 text-gray-400 hover:text-saffron-600"
                       >

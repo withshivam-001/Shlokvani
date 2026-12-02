@@ -20,7 +20,7 @@ import {
   Feather 
 } from 'lucide-react';
 import { useStore } from '@/store/useStore';
-import { getTranslation } from '@/lib/i18n';
+import { getTranslation, pickDatasetText } from '@/lib/i18n';
 
 export default function TopicsClient({ topics }) {
   const { language, playTrack, toggleBookmark, isBookmarked } = useStore();
@@ -35,13 +35,13 @@ export default function TopicsClient({ topics }) {
       {/* Header */}
       <div className="max-w-3xl mb-10">
         <span className="text-xs font-bold uppercase tracking-wider text-saffron-700 bg-saffron-50 px-3 py-1 rounded-full border border-saffron-100">
-          विषय-आधारित अध्ययन (Topic Collections)
+          {t.topics_badge}
         </span>
         <h1 className="text-3xl sm:text-5xl font-bold font-devanagari text-gray-900 tracking-tight mt-3">
-          जीवन की चुनौतियों के लिए गीता मार्गदर्शन
+          {t.topics_page_title}
         </h1>
         <p className="text-sm sm:text-base text-gray-600 mt-2 font-devanagari">
-          क्रोध, तनाव, संशय, नेतृत्व और आंतरिक शांति से जुड़े प्रासंगिक श्लोक एवं व्यावहारिक समाधान।
+          {t.topics_page_sub}
         </p>
       </div>
 
@@ -59,7 +59,7 @@ export default function TopicsClient({ topics }) {
                   : 'bg-white hover:bg-gray-100 text-gray-700 border border-gray-200'
               }`}
             >
-              {language === 'en' ? tp.title_en : tp.title_hi}
+              {pickDatasetText(language, tp.title_hi, tp.title_en)}
             </button>
           );
         })}
@@ -71,13 +71,13 @@ export default function TopicsClient({ topics }) {
           
           <div className="max-w-3xl mb-8">
             <span className="text-xs font-bold uppercase tracking-wider text-saffron-600 bg-saffron-50 px-3 py-1 rounded-md">
-              {activeTopic.verse_refs?.length || 0} चयनित श्लोक
+              {activeTopic.verse_refs?.length || 0} {t.selected_verses_count}
             </span>
             <h2 className="text-2xl sm:text-4xl font-bold font-devanagari text-gray-900 mt-2">
-              {language === 'en' ? activeTopic.title_en : activeTopic.title_hi}
+              {pickDatasetText(language, activeTopic.title_hi, activeTopic.title_en)}
             </h2>
             <p className="text-sm sm:text-base text-gray-600 font-devanagari mt-2 leading-relaxed">
-              {language === 'en' ? activeTopic.description_en : activeTopic.description_hi}
+              {pickDatasetText(language, activeTopic.description_hi, activeTopic.description_en)}
             </p>
           </div>
 
@@ -94,7 +94,7 @@ export default function TopicsClient({ topics }) {
                     <div className="flex-1">
                       <div className="flex items-center space-x-2 mb-2">
                         <span className="text-xs font-bold text-saffron-700 bg-white px-2.5 py-0.5 rounded-full border border-saffron-200 shadow-sm">
-                          अध्याय {v.chapter_number}, श्लोक {v.verse_number}
+                          {t.chapter} {v.chapter_number}, {t.verse} {v.verse_number}
                         </span>
                       </div>
 
@@ -103,7 +103,7 @@ export default function TopicsClient({ topics }) {
                       </blockquote>
 
                       <p className="text-xs sm:text-sm text-gray-600 mt-2 font-devanagari leading-relaxed">
-                        {language === 'en' ? v.translation_en : v.translation_hi}
+                        {pickDatasetText(language, v.translation_hi, v.translation_en)}
                       </p>
                     </div>
 

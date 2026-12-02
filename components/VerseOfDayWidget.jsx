@@ -15,7 +15,7 @@ import {
   X 
 } from 'lucide-react';
 import { useStore } from '@/store/useStore';
-import { getTranslation } from '@/lib/i18n';
+import { getTranslation, pickDatasetText } from '@/lib/i18n';
 
 export default function VerseOfDayWidget({ initialVerse }) {
   const { 
@@ -46,12 +46,13 @@ export default function VerseOfDayWidget({ initialVerse }) {
   if (!verse || !isVisible) return null;
 
   const bookmarked = isBookmarked(verse.chapter_number, verse.verse_number);
+  const meaningText = pickDatasetText(language, verse.translation_hi, verse.translation_en);
 
   const handleShare = () => {
-    const shareText = `🕉️ Shlokvani - Verse of the Day (${verse.chapter_number}.${verse.verse_number})\n\n${verse.text}\n\n${verse.translation_hi}\n\nExplore at: ${window.location.origin}/bhagavad-gita/chapter-${verse.chapter_number}/verse-${verse.verse_number}`;
+    const shareText = `🕉️ ${t.site_title} - ${t.verse_of_the_day} (${verse.chapter_number}.${verse.verse_number})\n\n${verse.text}\n\n${meaningText}\n\n${window.location.origin}/bhagavad-gita/chapter/${verse.chapter_number}/verse/${verse.verse_number}`;
     if (navigator.share) {
       navigator.share({
-        title: `Bhagavad Gita Verse ${verse.chapter_number}.${verse.verse_number}`,
+        title: `${t.gita_label} ${verse.chapter_number}.${verse.verse_number}`,
         text: shareText,
         url: window.location.href,
       }).catch(() => {});
@@ -64,9 +65,9 @@ export default function VerseOfDayWidget({ initialVerse }) {
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 30, scale: 0.95 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      transition={{ duration: 0.5, delay: 0.8 }}
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.35 }}
       className="fixed bottom-24 right-4 sm:right-6 z-30 max-w-sm w-full select-none"
     >
       <div className="bg-white/95 backdrop-blur-md rounded-2xl border border-gray-200/90 shadow-google hover:shadow-google-hover transition-all duration-300 overflow-hidden">
@@ -85,14 +86,14 @@ export default function VerseOfDayWidget({ initialVerse }) {
             <button
               onClick={toggleVODMinimized}
               className="p-1 rounded-full text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors"
-              title={isVODMinimized ? "Expand" : "Minimize"}
+              title={isVODMinimized ? t.donate_expand : 'Minimize'}
             >
               {isVODMinimized ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
             </button>
             <button
               onClick={() => setIsVisible(false)}
               className="p-1 rounded-full text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors"
-              title="Close Widget"
+              title="Close"
             >
               <X className="w-4 h-4" />
             </button>
@@ -110,7 +111,9 @@ export default function VerseOfDayWidget({ initialVerse }) {
             >
               {/* Reference */}
               <div className="flex items-center justify-between text-xs text-gray-500 font-medium">
-                <span>भगवद्गीता • अध्याय {verse.chapter_number}, श्लोक {verse.verse_number}</span>
+                <span>
+                  {t.gita_label} • {t.chapter} {verse.chapter_number}, {t.verse} {verse.verse_number}
+                </span>
                 <div className="flex items-center space-x-1.5">
                   <button
                     onClick={() => toggleBookmark(verse)}
@@ -139,7 +142,7 @@ export default function VerseOfDayWidget({ initialVerse }) {
               {/* Translation snippet */}
               <p className="text-xs text-gray-600 leading-relaxed line-clamp-2">
                 <strong>{t.simple_meaning}: </strong>
-                {language === 'en' ? verse.translation_en : verse.translation_hi}
+                {meaningText}
               </p>
 
               {/* Action Buttons */}
@@ -148,7 +151,7 @@ export default function VerseOfDayWidget({ initialVerse }) {
                   onClick={() => {
                     playTrack({
                       title: verse.text.split('\n')[0],
-                      subtitle: `भगवद्गीता • अध्याय ${verse.chapter_number}, श्लोक ${verse.verse_number} (हिंदी भावार्थ)`,
+                      subtitle: `${t.gita_label} • ${t.chapter} ${verse.chapter_number}, ${t.verse} ${verse.verse_number}`,
                       audioUrl: verse.audio_url,
                       chapterNumber: verse.chapter_number,
                       verseNumber: verse.verse_number,
@@ -164,7 +167,7 @@ export default function VerseOfDayWidget({ initialVerse }) {
                 </button>
 
                 <Link
-                  href={`/bhagavad-gita/chapter-${verse.chapter_number}/verse-${verse.verse_number}`}
+                  href={`/bhagavad-gita/chapter/${verse.chapter_number}/verse/${verse.verse_number}`}
                   className="text-xs font-semibold text-saffron-600 hover:text-saffron-700 flex items-center space-x-1 group"
                 >
                   <span>{t.read_verse}</span>
@@ -182,13 +185,12 @@ export default function VerseOfDayWidget({ initialVerse }) {
             className="px-4 py-2 flex items-center justify-between text-xs text-gray-700 cursor-pointer hover:bg-gray-50 transition-colors"
           >
             <span className="font-semibold truncate pr-2">
-              अध्याय {verse.chapter_number}, श्लोक {verse.verse_number}
+              {t.chapter} {verse.chapter_number}, {t.verse} {verse.verse_number}
             </span>
-            <span className="text-[10px] text-saffron-600 font-bold shrink-0">विस्तार करें ↑</span>
+            <span className="text-[10px] text-saffron-600 font-bold shrink-0">{t.donate_expand} ↑</span>
           </div>
         )}
       </div>
     </motion.div>
   );
 }
-

@@ -25,7 +25,7 @@ import {
   Compass
 } from 'lucide-react';
 import { useStore } from '@/store/useStore';
-import { getTranslation } from '@/lib/i18n';
+import { getTranslation, pickDatasetText, isDevanagariLang } from '@/lib/i18n';
 import WordMeaningModal from '@/components/WordMeaningModal';
 
 export default function VerseReaderClient({ verse, chapter, prevVerse, nextVerse, totalInChapter }) {
@@ -152,17 +152,17 @@ export default function VerseReaderClient({ verse, chapter, prevVerse, nextVerse
           </Link>
           <span>/</span>
           <Link href={`/bhagavad-gita/chapter/${chNum}`} className="hover:text-saffron-600 transition-colors font-devanagari">
-            अध्याय {chNum}
+            {t.chapter} {chNum}
           </Link>
           <span>/</span>
           <span className="text-gray-900 font-bold font-devanagari">
-            श्लोक {vNum}
+            {t.verse} {vNum}
           </span>
         </nav>
 
         {/* Font size adjuster */}
         <div className="flex items-center space-x-2 self-start sm:self-auto text-xs text-gray-500">
-          <span className="text-[11px] font-semibold text-gray-400">फ़ॉन्ट आकार:</span>
+          <span className="text-[11px] font-semibold text-gray-400">{t.font_size_label}</span>
           {['sm', 'md', 'lg', 'xl'].map((sz) => (
             <button
               key={sz}
@@ -187,10 +187,10 @@ export default function VerseReaderClient({ verse, chapter, prevVerse, nextVerse
         <div className="flex items-center justify-between mb-8 pb-4 border-b border-gray-100 relative z-10">
           <div>
             <span className="text-xs font-bold uppercase tracking-wider text-saffron-700 bg-saffron-50 px-3 py-1 rounded-full border border-saffron-100">
-              अध्याय {chNum}: {chapter.name} ({chapter.name_translated})
+              {t.chapter} {chNum}: {pickDatasetText(language, chapter.name_hindi || chapter.name, chapter.name_translated || chapter.name)}
             </span>
             <span className="ml-2 text-xs font-semibold text-gray-400">
-              श्लोक {vNum} of {totalInChapter}
+              {t.verse} {vNum} {t.of_word} {totalInChapter}
             </span>
           </div>
 
@@ -205,7 +205,7 @@ export default function VerseReaderClient({ verse, chapter, prevVerse, nextVerse
               }`}
             >
               {isThisPlaying ? <Pause className="w-3.5 h-3.5 fill-current" /> : <Play className="w-3.5 h-3.5 fill-current" />}
-              <span className="hidden sm:inline">{isThisPlaying ? 'पॉज करें' : 'हिंदी ऑडियो'}</span>
+              <span className="hidden sm:inline">{isThisPlaying ? t.pause_label : t.hindi_audio_label}</span>
             </button>
 
             {/* Bookmark */}
@@ -270,7 +270,7 @@ export default function VerseReaderClient({ verse, chapter, prevVerse, nextVerse
               onClick={() => setShowTransliteration(!showTransliteration)}
               className="text-[11px] font-medium text-gray-400 hover:text-saffron-600 transition-colors"
             >
-              {showTransliteration ? 'रोमन लिप्यंतरण छिपाएं (Hide Transliteration)' : 'रोमन लिप्यंतरण दिखाएं (Show Transliteration)'}
+              {showTransliteration ? t.hide_transliteration : t.show_transliteration}
             </button>
           </div>
         </div>
@@ -289,7 +289,7 @@ export default function VerseReaderClient({ verse, chapter, prevVerse, nextVerse
                 {t.word_meanings}
               </h3>
               <p className="text-[11px] text-gray-400">
-                प्रत्येक शब्द का प्रामाणिक अर्थ जानने के लिए किसी भी शब्द पर क्लिक करें
+                {t.word_meanings_hint}
               </p>
             </div>
           </div>
@@ -330,14 +330,14 @@ export default function VerseReaderClient({ verse, chapter, prevVerse, nextVerse
           <div className="flex items-center space-x-2 mb-3">
             <span className="w-2.5 h-2.5 rounded-full bg-saffron-500" />
             <h4 className="text-sm font-bold uppercase tracking-wider text-saffron-700">
-              सम्पूर्ण हिन्दी अनुवाद
+              {t.hindi_translation_heading}
             </h4>
           </div>
           <p className="text-sm sm:text-base text-gray-800 font-devanagari leading-relaxed">
             {verse.translation_hi}
           </p>
           <div className="mt-4 pt-3 border-t border-gray-100 text-[11px] text-gray-400 font-medium">
-            स्रोत: स्वामी रामसुखदास / स्वामी तेजोमयानंद प्रामाणिक व्याख्या
+            {t.hindi_translation_source}
           </div>
         </div>
 
@@ -346,14 +346,14 @@ export default function VerseReaderClient({ verse, chapter, prevVerse, nextVerse
           <div className="flex items-center space-x-2 mb-3">
             <span className="w-2.5 h-2.5 rounded-full bg-blue-500" />
             <h4 className="text-sm font-bold uppercase tracking-wider text-blue-700">
-              Complete English Translation
+              {t.english_translation_heading}
             </h4>
           </div>
           <p className="text-sm sm:text-base text-gray-800 font-sans leading-relaxed">
             {verse.translation_en}
           </p>
           <div className="mt-4 pt-3 border-t border-gray-100 text-[11px] text-gray-400 font-medium">
-            Source: Swami Sivananda Divine Life Society Scholarly Translation
+            {t.english_translation_source}
           </div>
         </div>
 
@@ -393,11 +393,17 @@ export default function VerseReaderClient({ verse, chapter, prevVerse, nextVerse
         {activeTab === 'explanation' && (
           <div className="space-y-4">
             <div className="text-sm sm:text-base text-gray-700 leading-relaxed font-devanagari space-y-3">
-              <p>{verse.explanation_hi}</p>
-              {language === 'en' && (
-                <p className="font-sans text-gray-700 mt-3 pt-3 border-t border-gray-100">
-                  {verse.explanation_en}
-                </p>
+              {isDevanagariLang(language) ? (
+                <>
+                  <p>{verse.explanation_hi}</p>
+                  {verse.explanation_en && (
+                    <p className="font-sans text-gray-600 text-sm mt-3 pt-3 border-t border-gray-100">
+                      {verse.explanation_en}
+                    </p>
+                  )}
+                </>
+              ) : (
+                <p className="font-sans text-gray-700">{verse.explanation_en || verse.explanation_hi}</p>
               )}
             </div>
           </div>
@@ -408,14 +414,22 @@ export default function VerseReaderClient({ verse, chapter, prevVerse, nextVerse
             <div className="bg-amber-50/50 p-5 rounded-2xl border border-amber-100">
               <h5 className="text-xs font-bold uppercase tracking-wider text-amber-800 mb-2 flex items-center gap-1.5">
                 <Sparkles className="w-3.5 h-3.5 text-gold-600" />
-                गूढ़ आध्यात्मिक रहस्य (Inner Philosophical Essence)
+                {t.spiritual_essence_heading}
               </h5>
-              <p className="text-sm text-gray-800 font-devanagari leading-relaxed">
-                {verse.spiritual_interpretation?.hi}
-              </p>
-              <p className="text-xs text-gray-600 mt-3 pt-3 border-t border-amber-200/50">
-                {verse.spiritual_interpretation?.en}
-              </p>
+              {isDevanagariLang(language) ? (
+                <>
+                  <p className="text-sm text-gray-800 font-devanagari leading-relaxed">
+                    {verse.spiritual_interpretation?.hi}
+                  </p>
+                  <p className="text-xs text-gray-600 mt-3 pt-3 border-t border-amber-200/50">
+                    {verse.spiritual_interpretation?.en}
+                  </p>
+                </>
+              ) : (
+                <p className="text-sm text-gray-800 font-sans leading-relaxed">
+                  {verse.spiritual_interpretation?.en || verse.spiritual_interpretation?.hi}
+                </p>
+              )}
             </div>
           </div>
         )}
@@ -432,14 +446,11 @@ export default function VerseReaderClient({ verse, chapter, prevVerse, nextVerse
             <h3 className="text-lg font-bold text-gray-900 font-devanagari">
               {t.life_lessons}
             </h3>
-            <p className="text-[11px] text-gray-500">
-              दैनिक जीवन और कार्यक्षेत्र में इस श्लोक की व्यावहारिक सीख
-            </p>
           </div>
         </div>
 
         <div className="grid grid-cols-1 gap-3 pt-2">
-          {(verse.life_lessons?.hi || []).map((lesson, idx) => (
+          {(isDevanagariLang(language) ? (verse.life_lessons?.hi || verse.life_lessons?.en || []) : (verse.life_lessons?.en || verse.life_lessons?.hi || [])).map((lesson, idx) => (
             <div key={idx} className="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm flex items-start space-x-3">
               <span className="w-6 h-6 rounded-full bg-saffron-100 text-saffron-700 text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
                 {idx + 1}
@@ -448,11 +459,6 @@ export default function VerseReaderClient({ verse, chapter, prevVerse, nextVerse
                 <p className="text-xs sm:text-sm text-gray-800 font-devanagari font-medium">
                   {lesson}
                 </p>
-                {verse.life_lessons?.en?.[idx] && (
-                  <p className="text-xs text-gray-500 mt-1">
-                    {verse.life_lessons.en[idx]}
-                  </p>
-                )}
               </div>
             </div>
           ))}
@@ -469,7 +475,7 @@ export default function VerseReaderClient({ verse, chapter, prevVerse, nextVerse
           {noteSaved && (
             <span className="text-xs font-bold text-emerald-600 flex items-center gap-1">
               <Check className="w-3.5 h-3.5" />
-              सहेजा गया!
+              {t.note_saved}
             </span>
           )}
         </div>
@@ -501,7 +507,7 @@ export default function VerseReaderClient({ verse, chapter, prevVerse, nextVerse
             className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-full bg-white hover:bg-gray-50 border border-gray-200 text-xs sm:text-sm font-semibold text-gray-700 transition-all shadow-sm hover:border-gray-300"
           >
             <ChevronLeft className="w-4 h-4" />
-            <span>पिछला श्लोक ({chNum}.{prevVerse})</span>
+            <span>{t.prev_verse} ({chNum}.{prevVerse})</span>
           </Link>
         ) : (
           <div />
@@ -511,7 +517,7 @@ export default function VerseReaderClient({ verse, chapter, prevVerse, nextVerse
           href={`/bhagavad-gita/chapter/${chNum}`}
           className="text-xs font-semibold text-saffron-600 hover:underline"
         >
-          अध्याय {chNum} की सूची
+          {t.chapter} {chNum}
         </Link>
 
         {nextVerse ? (
@@ -519,7 +525,7 @@ export default function VerseReaderClient({ verse, chapter, prevVerse, nextVerse
             href={`/bhagavad-gita/chapter/${chNum}/verse/${nextVerse}`}
             className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-full bg-saffron-600 hover:bg-saffron-700 text-white text-xs sm:text-sm font-semibold transition-all shadow-md active:scale-95"
           >
-            <span>अगला श्लोक ({chNum}.{nextVerse})</span>
+            <span>{t.next_verse} ({chNum}.{nextVerse})</span>
             <ChevronRight className="w-4 h-4" />
           </Link>
         ) : (

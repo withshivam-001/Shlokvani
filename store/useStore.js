@@ -87,7 +87,8 @@ export const useStore = create((set, get) => ({
         lastRead: savedLastRead || { chapter: 2, verse: 47, title: 'सांख्य योग' },
         personalNotes: savedNotes,
         readingStreak: savedStreak,
-        showIntro: !savedIntro,
+        // Never block initial page paint/LCP with a fullscreen intro curtain; users can replay from menu/footer
+        showIntro: false,
       });
     } catch (e) {
       console.warn('Could not initialize local storage user data:', e);

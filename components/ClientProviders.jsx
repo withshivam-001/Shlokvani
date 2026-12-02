@@ -11,11 +11,18 @@ import SearchModal from '@/components/SearchModal';
 import CinematicIntro from '@/components/CinematicIntro';
 
 export default function ClientProviders({ children, initialDailyVerse }) {
-  const { initUserData } = useStore();
+  const { initUserData, language } = useStore();
 
   useEffect(() => {
     initUserData();
   }, [initUserData]);
+
+  useEffect(() => {
+    if (typeof document !== 'undefined') {
+      document.documentElement.lang = language || 'hi';
+      document.documentElement.dir = language === 'ar' ? 'rtl' : 'ltr';
+    }
+  }, [language]);
 
   return (
     <>

@@ -2,8 +2,12 @@
 
 import React, { useState } from 'react';
 import { Mail, Send, CheckCircle2, Phone, MessageSquare, AlertCircle, Loader2 } from 'lucide-react';
+import { useStore } from '@/store/useStore';
+import { getTranslation } from '@/lib/i18n';
 
 export default function ContactPage() {
+  const { language } = useStore();
+  const t = getTranslation(language);
   const [submitted, setSubmitted] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
@@ -58,13 +62,13 @@ export default function ContactPage() {
       
       <div className="text-center max-w-xl mx-auto mb-10">
         <span className="text-xs font-bold uppercase tracking-wider text-saffron-700 bg-saffron-50 px-3 py-1 rounded-full border border-saffron-200 shadow-sm">
-          सम्पर्क एवं सुझाव
+          {t.contact_badge}
         </span>
         <h1 className="text-3xl sm:text-4xl font-bold font-devanagari text-gray-900 mt-3">
-          हमसे सम्पर्क करें (Contact Us)
+          {t.contact_title}
         </h1>
         <p className="text-sm text-gray-600 mt-2 font-devanagari">
-          श्लोकवाणी पर आपके विचार, सुझाव, अनुवाद सुधार या विद्वान समीक्षा का सादर स्वागत है।
+          {t.contact_sub}
         </p>
       </div>
 
@@ -75,10 +79,10 @@ export default function ContactPage() {
               <CheckCircle2 className="w-8 h-8" />
             </div>
             <h3 className="text-xl font-bold text-gray-900 font-devanagari">
-              संदेश सफलतापूर्वक प्राप्त हुआ!
+              {t.contact_success_title}
             </h3>
             <p className="text-sm text-gray-600 mt-2 font-devanagari">
-              धन्यवाद <strong>{formData.name}</strong> जी। आपका संदेश हमारे व्यवस्थापक (Admin) तक सुरक्षित पहुंच गया है। हमारी टीम शीघ्र ही आपसे सम्पर्क करेगी।
+              {formData.name}
             </p>
             <button
               onClick={() => {
@@ -87,7 +91,7 @@ export default function ContactPage() {
               }}
               className="mt-6 px-6 py-2.5 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-semibold transition-all"
             >
-              एक और संदेश भेजें
+              {t.contact_send_another}
             </button>
           </div>
         ) : (
@@ -101,14 +105,14 @@ export default function ContactPage() {
 
             <div>
               <label className="block text-xs font-bold uppercase tracking-wider text-gray-600 mb-1">
-                नाम (Name) *
+                {t.contact_name} *
               </label>
               <input
                 type="text"
                 required
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                placeholder="उदा. अमित शर्मा"
+                placeholder={t.contact_name}
                 className="w-full text-xs sm:text-sm p-3 rounded-xl bg-gray-50 border border-gray-200 focus:outline-none focus:border-saffron-500 focus:bg-white transition-all"
               />
             </div>
@@ -116,7 +120,7 @@ export default function ContactPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-gray-600 mb-1">
-                  ईमेल (Email) *
+                  {t.contact_email} *
                 </label>
                 <input
                   type="email"
@@ -130,7 +134,7 @@ export default function ContactPage() {
 
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-gray-600 mb-1">
-                  फ़ोन नम्बर (Phone - ऐच्छिक)
+                  {t.contact_phone}
                 </label>
                 <input
                   type="tel"
@@ -144,27 +148,27 @@ export default function ContactPage() {
 
             <div>
               <label className="block text-xs font-bold uppercase tracking-wider text-gray-600 mb-1">
-                विषय (Subject)
+                {t.contact_subject}
               </label>
               <input
                 type="text"
                 value={formData.subject}
                 onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
-                placeholder="उदा. अनुवाद सुझाव / सहयोग"
+                placeholder={t.contact_subject}
                 className="w-full text-xs sm:text-sm p-3 rounded-xl bg-gray-50 border border-gray-200 focus:outline-none focus:border-saffron-500 focus:bg-white transition-all"
               />
             </div>
 
             <div>
               <label className="block text-xs font-bold uppercase tracking-wider text-gray-600 mb-1">
-                संदेश (Message) *
+                {t.contact_message} *
               </label>
               <textarea
                 rows={4}
                 required
                 value={formData.message}
                 onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                placeholder="आपका संदेश, प्रश्न या अनुवाद सुधार विस्तार से लिखें..."
+                placeholder={t.contact_message}
                 className="w-full text-xs sm:text-sm p-3 rounded-xl bg-gray-50 border border-gray-200 focus:outline-none focus:border-saffron-500 focus:bg-white transition-all font-devanagari"
               />
             </div>
@@ -177,12 +181,12 @@ export default function ContactPage() {
               {isLoading ? (
                 <>
                   <Loader2 className="w-4 h-4 animate-spin" />
-                  <span>संदेश भेजा जा रहा है...</span>
+                  <span>{t.contact_sending}</span>
                 </>
               ) : (
                 <>
                   <Send className="w-4 h-4" />
-                  <span>संदेश भेजें (Send Message)</span>
+                  <span>{t.contact_send}</span>
                 </>
               )}
             </button>

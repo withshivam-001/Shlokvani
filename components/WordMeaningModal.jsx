@@ -3,8 +3,12 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Volume2, Sparkles, BookOpen } from 'lucide-react';
+import { useStore } from '@/store/useStore';
+import { getTranslation } from '@/lib/i18n';
 
 export default function WordMeaningModal({ wordData, onClose }) {
+  const { language } = useStore();
+  const t = getTranslation(language);
   if (!wordData) return null;
 
   const speakWord = () => {
@@ -35,7 +39,7 @@ export default function WordMeaningModal({ wordData, onClose }) {
           <div className="flex items-center justify-between pb-3 border-b border-gray-100">
             <span className="text-xs font-bold uppercase tracking-wider text-saffron-600 bg-saffron-50 px-2.5 py-1 rounded-md flex items-center gap-1">
               <Sparkles className="w-3 h-3 text-gold-500" />
-              पदार्थ (Word Breakdown)
+              {t.word_meanings}
             </span>
             <button
               onClick={onClose}

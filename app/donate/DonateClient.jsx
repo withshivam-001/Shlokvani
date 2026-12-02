@@ -19,6 +19,8 @@ import {
   Building,
   HelpCircle
 } from 'lucide-react';
+import { useStore } from '@/store/useStore';
+import { getTranslation } from '@/lib/i18n';
 
 const DONATION_TIERS = [
   {
@@ -60,6 +62,8 @@ const DONATION_TIERS = [
 ];
 
 export default function DonateClient({ razorpayKeyId }) {
+  const { language } = useStore();
+  const t = getTranslation(language);
   const [selectedTier, setSelectedTier] = useState(101);
   const [customAmount, setCustomAmount] = useState('');
   const [isCustom, setIsCustom] = useState(false);
@@ -228,23 +232,23 @@ export default function DonateClient({ razorpayKeyId }) {
         <div className="text-center space-y-4">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-saffron-100/80 text-saffron-800 text-xs sm:text-sm font-semibold shadow-sm">
             <Heart className="w-4 h-4 fill-saffron-600 text-saffron-600" />
-            <span>धर्म सेवा एवं ज्ञान दान (Support Shlokvani)</span>
+            <span>{t.donate_badge}</span>
           </div>
 
           <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold font-devanagari text-gray-900 tracking-tight">
-            सनातन ज्ञान को सर्वसुलभ बनाने में सहयोग दें
+            {t.donate_title}
           </h1>
 
           <blockquote className="max-w-2xl mx-auto text-sm sm:text-base font-devanagari text-gray-700 italic bg-amber-50/70 p-4 rounded-2xl border border-amber-200/70 leading-relaxed shadow-sm">
             "दातव्यमिति यद्दानं दीयतेऽनुपकारिणे।<br />
             देशे काले च पात्रे च तद्दानं सात्त्विकं स्मृतम्॥"
             <span className="block mt-1 text-xs text-gray-500 font-sans not-italic">
-              — श्रीमद्भगवद्गीता (अध्याय १७, श्लोक २०)
+              — {t.gita_label} ({t.chapter} 17, {t.verse} 20)
             </span>
           </blockquote>
 
           <p className="max-w-2xl mx-auto text-xs sm:text-sm text-gray-600 leading-relaxed">
-            Shlokvani एक पूर्णतः विज्ञापन-मुक्त एवं निष्काम मंच है। आपका दिया गया हर अंशदान सर्वर रख-रखाव, नए भारतीय भाषाओं के अनुवाद और उच्च गुणवत्ता वाली हिंदी ऑडियो व्याख्याओं को सदा निःशुल्क रखने में काम आता है।
+            {t.donate_sub}
           </p>
         </div>
 
@@ -332,9 +336,9 @@ export default function DonateClient({ razorpayKeyId }) {
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-lg font-bold font-devanagari text-gray-900 flex items-center gap-2">
                   <span className="w-6 h-6 rounded-full bg-saffron-100 text-saffron-700 text-xs flex items-center justify-center font-bold">1</span>
-                  दान राशि चुनें (Select Amount)
+                  {t.donate_step1}
                 </h2>
-                <span className="text-xs text-gray-400">भारतीय रुपये (INR)</span>
+                <span className="text-xs text-gray-400">INR (₹)</span>
               </div>
 
               {/* Tiers Grid */}
@@ -417,9 +421,8 @@ export default function DonateClient({ razorpayKeyId }) {
               <div className="flex items-center justify-between">
                 <h2 className="text-lg font-bold font-devanagari text-gray-900 flex items-center gap-2">
                   <span className="w-6 h-6 rounded-full bg-saffron-100 text-saffron-700 text-xs flex items-center justify-center font-bold">2</span>
-                  दाता की जानकारी (Donor Details)
+                  {t.donate_step2}
                 </h2>
-                <span className="text-xs text-gray-400">रसीद एवं पावती हेतु</span>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

@@ -4,11 +4,11 @@ import React from 'react';
 import Link from 'next/link';
 import { useStore } from '@/store/useStore';
 import { getTranslation } from '@/lib/i18n';
-import { Heart, Sparkles, BookOpen, Instagram } from 'lucide-react';
+import { Heart, Instagram, Sparkles } from 'lucide-react';
 import Logo from '@/components/Logo';
 
 export default function Footer() {
-  const { language } = useStore();
+  const { language, replayIntro } = useStore();
   const t = getTranslation(language);
 
   const instagramUrl = process.env.NEXT_PUBLIC_INSTAGRAM_URL || 'https://www.instagram.com/shlokvani';
@@ -29,7 +29,7 @@ export default function Footer() {
           </div>
 
           {/* Quick Links */}
-          <div className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-xs font-medium text-gray-600">
+          <div className="flex flex-wrap justify-center gap-x-5 gap-y-2 text-xs font-medium text-gray-600">
             <Link href="/bhagavad-gita" className="hover:text-saffron-600 transition-colors">
               {t.nav_gita}
             </Link>
@@ -47,7 +47,7 @@ export default function Footer() {
             </Link>
             <Link href="/donate" className="text-saffron-700 hover:text-saffron-800 font-semibold flex items-center gap-1 transition-colors">
               <Heart className="w-3 h-3 fill-saffron-600" />
-              <span>दान सेवा (Donate)</span>
+              <span>{t.nav_donate}</span>
             </Link>
             <a
               href={instagramUrl}
@@ -64,15 +64,26 @@ export default function Footer() {
             <Link href="/contact" className="hover:text-saffron-600 transition-colors">
               {t.footer_contact}
             </Link>
+            <Link href="/privacy-policy" className="hover:text-saffron-600 transition-colors">
+              {t.footer_privacy}
+            </Link>
+            <Link href="/terms" className="hover:text-saffron-600 transition-colors">
+              {t.footer_terms}
+            </Link>
+            <button
+              onClick={replayIntro}
+              className="hover:text-saffron-600 flex items-center gap-1 transition-colors"
+            >
+              <Sparkles className="w-3 h-3 text-saffron-500" />
+              <span>{t.replay_intro}</span>
+            </button>
           </div>
 
           {/* Copyright & Dharma motto */}
           <div className="text-center md:text-right text-xs text-gray-400">
-            <p>© {new Date().getFullYear()} श्लोकवाणी (Shlokvani). {t.footer_rights}</p>
+            <p>© {new Date().getFullYear()} {t.site_title}. {t.footer_rights}</p>
             <p className="text-[11px] text-gray-400 mt-1 flex items-center justify-center md:justify-end gap-1">
-              <span>यतो धर्मस्ततो जयः</span>
-              <span>•</span>
-              <span>Dedicated to universal wisdom</span>
+              <span>{t.footer_motto}</span>
             </p>
           </div>
 

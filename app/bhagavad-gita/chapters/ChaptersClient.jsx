@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { BookOpen, ArrowRight, Search, Sparkles, Filter } from 'lucide-react';
 import { useStore } from '@/store/useStore';
-import { getTranslation } from '@/lib/i18n';
+import { getTranslation, pickDatasetText } from '@/lib/i18n';
 
 export default function ChaptersClient({ chapters }) {
   const { language } = useStore();
@@ -36,13 +36,13 @@ export default function ChaptersClient({ chapters }) {
       {/* Header */}
       <div className="max-w-3xl mb-10">
         <span className="text-xs font-bold uppercase tracking-wider text-saffron-700 bg-saffron-50 px-3 py-1 rounded-full border border-saffron-100">
-          श्रीमद्भगवद्गीता ज्ञानकोष
+          {t.chapters_badge}
         </span>
         <h1 className="text-3xl sm:text-5xl font-bold font-devanagari text-gray-900 tracking-tight mt-3">
           {t.chapters_title}
         </h1>
         <p className="text-sm sm:text-base text-gray-600 mt-2 font-devanagari">
-          {t.chapters_sub} • कर्मयोग, भक्तियोग और ज्ञानयोग का दिव्य त्रिवेणी संगम
+          {t.chapters_sub} • {t.chapters_sub_ext}
         </p>
       </div>
 
@@ -56,7 +56,7 @@ export default function ChaptersClient({ chapters }) {
               filterType === 'all' ? 'bg-saffron-600 text-white font-bold shadow-sm' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
             }`}
           >
-            सभी 18 अध्याय
+            {t.filter_all_18}
           </button>
           <button
             onClick={() => setFilterType('karma')}
@@ -64,7 +64,7 @@ export default function ChaptersClient({ chapters }) {
               filterType === 'karma' ? 'bg-saffron-600 text-white font-bold shadow-sm' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
             }`}
           >
-            कर्म षट्क (अध्याय 1-6)
+            {t.filter_karma}
           </button>
           <button
             onClick={() => setFilterType('bhakti')}
@@ -72,7 +72,7 @@ export default function ChaptersClient({ chapters }) {
               filterType === 'bhakti' ? 'bg-saffron-600 text-white font-bold shadow-sm' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
             }`}
           >
-            भक्ति षट्क (अध्याय 7-12)
+            {t.filter_bhakti}
           </button>
           <button
             onClick={() => setFilterType('jnana')}
@@ -80,7 +80,7 @@ export default function ChaptersClient({ chapters }) {
               filterType === 'jnana' ? 'bg-saffron-600 text-white font-bold shadow-sm' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
             }`}
           >
-            ज्ञान षट्क (अध्याय 13-18)
+            {t.filter_jnana}
           </button>
         </div>
 
@@ -91,7 +91,7 @@ export default function ChaptersClient({ chapters }) {
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="अध्याय का नाम या विषय खोजें..."
+            placeholder={t.chapters_search_placeholder}
             className="w-full text-xs pl-9 pr-3 py-2 rounded-full bg-gray-50 border border-gray-200 focus:outline-none focus:border-saffron-500"
           />
         </div>
@@ -107,7 +107,7 @@ export default function ChaptersClient({ chapters }) {
             <div>
               <div className="flex items-center justify-between mb-3">
                 <span className="text-xs font-bold text-saffron-600 bg-saffron-50 px-2.5 py-1 rounded-md">
-                  अध्याय {ch.chapter_number}
+                  {t.chapter} {ch.chapter_number}
                 </span>
                 <span className="text-xs font-medium text-gray-400">
                   {ch.verses_count} {t.verses}
@@ -115,15 +115,15 @@ export default function ChaptersClient({ chapters }) {
               </div>
 
               <h3 className="text-xl font-bold text-gray-900 group-hover:text-saffron-600 transition-colors font-devanagari mb-1">
-                {ch.name}
+                {pickDatasetText(language, ch.name_hindi || ch.name, ch.name_translated || ch.name_transliterated)}
               </h3>
 
               <p className="text-xs font-semibold text-saffron-700 mb-3">
-                {ch.name_translated} • {ch.name_hindi}
+                {ch.name} • {ch.name_transliterated}
               </p>
 
               <p className="text-xs text-gray-600 leading-relaxed font-devanagari line-clamp-3 mb-4">
-                {language === 'en' ? ch.chapter_summary : ch.chapter_summary_hindi}
+                {pickDatasetText(language, ch.chapter_summary_hindi, ch.chapter_summary)}
               </p>
             </div>
 

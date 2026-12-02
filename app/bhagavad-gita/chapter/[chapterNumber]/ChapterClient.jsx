@@ -15,7 +15,7 @@ import {
   Sliders
 } from 'lucide-react';
 import { useStore } from '@/store/useStore';
-import { getTranslation } from '@/lib/i18n';
+import { getTranslation, pickDatasetText } from '@/lib/i18n';
 
 export default function ChapterClient({ chapter, verses }) {
   const { 
@@ -58,7 +58,7 @@ export default function ChapterClient({ chapter, verses }) {
         </Link>
         <span>/</span>
         <span className="text-gray-900 font-bold font-devanagari">
-          अध्याय {chNum}
+          {t.chapter} {chNum}
         </span>
       </nav>
 
@@ -69,7 +69,7 @@ export default function ChapterClient({ chapter, verses }) {
         <div className="relative z-10 max-w-3xl">
           <div className="flex items-center space-x-3 mb-3">
             <span className="text-xs font-bold uppercase tracking-wider text-saffron-700 bg-saffron-50 px-3 py-1 rounded-full border border-saffron-100">
-              अध्याय {chNum}
+              {t.chapter} {chNum}
             </span>
             <span className="text-xs font-semibold text-gray-400">
               {chapter.verses_count} {t.verses}
@@ -77,15 +77,15 @@ export default function ChapterClient({ chapter, verses }) {
           </div>
 
           <h1 className="text-3xl sm:text-5xl font-bold font-devanagari text-gray-900 tracking-tight mb-2">
-            {chapter.name}
+            {pickDatasetText(language, chapter.name_hindi || chapter.name, chapter.name_translated || chapter.name_transliterated)}
           </h1>
 
           <p className="text-base sm:text-lg font-semibold text-saffron-700 mb-4">
-            {chapter.name_translated} • {chapter.name_hindi}
+            {chapter.name} • {chapter.name_transliterated}
           </p>
 
           <p className="text-sm sm:text-base text-gray-600 font-devanagari leading-relaxed mb-6">
-            {language === 'en' ? chapter.chapter_summary : chapter.chapter_summary_hindi}
+            {pickDatasetText(language, chapter.chapter_summary_hindi, chapter.chapter_summary)}
           </p>
 
           <div className="flex flex-wrap items-center gap-3">
@@ -93,8 +93,8 @@ export default function ChapterClient({ chapter, verses }) {
               onClick={() => {
                 const firstVerse = verses[0];
                 playTrack({
-                  title: `${chapter.name} - सम्पूर्ण अध्याय पाठ`,
-                  subtitle: `श्रीमद्भगवद्गीता • अध्याय ${chNum}`,
+                  title: `${chapter.name} - ${t.chapter} ${chNum}`,
+                  subtitle: `${t.gita_label} • ${t.chapter} ${chNum}`,
                   audioUrl: firstVerse?.audio_url || '',
                   chapterNumber: chNum,
                   verseNumber: 1,
@@ -103,7 +103,7 @@ export default function ChapterClient({ chapter, verses }) {
               className="px-5 py-2.5 rounded-full bg-saffron-600 hover:bg-saffron-700 text-white text-xs sm:text-sm font-semibold flex items-center space-x-2 transition-all shadow-md active:scale-95"
             >
               <Play className="w-4 h-4 fill-current" />
-              <span>सम्पूर्ण अध्याय सुनें (Full Chapter Audio)</span>
+              <span>{t.listen_full_chapter}</span>
             </button>
 
             <Link
@@ -111,7 +111,7 @@ export default function ChapterClient({ chapter, verses }) {
               className="px-5 py-2.5 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-800 text-xs sm:text-sm font-semibold flex items-center space-x-1.5 transition-all"
             >
               <BookOpen className="w-4 h-4 text-gray-600" />
-              <span>प्रथम श्लोक से पढ़ना शुरू करें</span>
+              <span>{t.start_from_first_verse}</span>
             </Link>
           </div>
         </div>
@@ -121,10 +121,10 @@ export default function ChapterClient({ chapter, verses }) {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <div>
           <h2 className="text-xl sm:text-2xl font-bold text-gray-900 font-devanagari">
-            अध्याय {chNum} के सभी {chapter.verses_count} श्लोक
+            {t.chapter} {chNum} • {t.chapter_verses_heading} ({chapter.verses_count})
           </h2>
           <p className="text-xs text-gray-500 mt-0.5">
-            किसी भी श्लोक पर क्लिक कर उसका पदच्छेद, शब्दार्थ व विस्तृत व्याख्या पढ़ें
+            {t.chapter_verses_sub}
           </p>
         </div>
 
@@ -135,7 +135,7 @@ export default function ChapterClient({ chapter, verses }) {
             type="text"
             value={filterText}
             onChange={(e) => setFilterText(e.target.value)}
-            placeholder="श्लोक संख्या या शब्द खोजें..."
+            placeholder={t.chapter_filter_placeholder}
             className="w-full text-xs pl-9 pr-3 py-2 rounded-full bg-white border border-gray-200 focus:outline-none focus:border-saffron-500"
           />
         </div>
@@ -162,7 +162,7 @@ export default function ChapterClient({ chapter, verses }) {
                     "{v.text.split('\n')[0]}"
                   </h4>
                   <p className="text-xs text-gray-600 mt-1 line-clamp-2 font-devanagari">
-                    {language === 'en' ? v.translation_en : v.translation_hi}
+                    {pickDatasetText(language, v.translation_hi, v.translation_en)}
                   </p>
                 </div>
               </div>
@@ -220,7 +220,7 @@ export default function ChapterClient({ chapter, verses }) {
             className="px-4 py-2 rounded-full bg-white hover:bg-gray-50 border border-gray-200 text-xs font-semibold text-gray-700 inline-flex items-center space-x-1"
           >
             <ChevronLeft className="w-4 h-4" />
-            <span>अध्याय {chNum - 1}</span>
+            <span>{t.chapter} {chNum - 1}</span>
           </Link>
         ) : <div />}
 
@@ -228,7 +228,7 @@ export default function ChapterClient({ chapter, verses }) {
           href="/bhagavad-gita/chapters"
           className="text-xs font-bold text-saffron-600 hover:underline"
         >
-          समस्त अध्याय सूची
+          {t.view_all_chapters}
         </Link>
 
         {chNum < 18 ? (
@@ -236,7 +236,7 @@ export default function ChapterClient({ chapter, verses }) {
             href={`/bhagavad-gita/chapter/${chNum + 1}`}
             className="px-4 py-2 rounded-full bg-white hover:bg-gray-50 border border-gray-200 text-xs font-semibold text-gray-700 inline-flex items-center space-x-1"
           >
-            <span>अध्याय {chNum + 1}</span>
+            <span>{t.chapter} {chNum + 1}</span>
             <ChevronRight className="w-4 h-4" />
           </Link>
         ) : <div />}

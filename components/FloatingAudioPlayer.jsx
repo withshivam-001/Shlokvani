@@ -197,14 +197,14 @@ export default function FloatingAudioPlayer() {
             <div className="min-w-0">
               <div className="flex items-center gap-1">
                 <span className="px-1.5 py-0.2 text-[9px] font-bold rounded bg-amber-100 text-amber-800">
-                  हिंदी
+                  {t.nav_audio}
                 </span>
                 <h5 className="text-xs sm:text-sm font-semibold text-gray-900 truncate font-devanagari">
                   {currentTrack.title}
                 </h5>
               </div>
               <p className="text-[10px] sm:text-xs text-gray-500 truncate font-devanagari">
-                {currentTrack.subtitle || 'श्रीमद्भगवद्गीता हिंदी ऑडियो'}
+                {currentTrack.subtitle || `${t.gita_label} • ${t.hindi_audio_label}`}
               </p>
             </div>
           </div>

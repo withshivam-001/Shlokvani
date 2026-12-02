@@ -15,7 +15,7 @@ import {
   Check
 } from 'lucide-react';
 import { useStore } from '@/store/useStore';
-import { getTranslation } from '@/lib/i18n';
+import { getTranslation, pickDatasetText } from '@/lib/i18n';
 
 export default function BookmarksClient() {
   const { 
@@ -39,13 +39,13 @@ export default function BookmarksClient() {
       <div className="bg-gradient-to-r from-saffron-50 via-white to-amber-50 rounded-3xl p-6 sm:p-8 border border-saffron-100 shadow-sm mb-10 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
         <div>
           <span className="text-xs font-bold uppercase tracking-wider text-saffron-700 bg-white px-3 py-1 rounded-full border border-saffron-200">
-            व्यक्तिगत स्वाध्याय कक्ष (Personal Sanctuary)
+            {t.diary_badge}
           </span>
           <h1 className="text-2xl sm:text-4xl font-bold font-devanagari text-gray-900 mt-2">
-            मेरी आध्यात्मिक डायरी
+            {t.diary_title}
           </h1>
           <p className="text-xs sm:text-sm text-gray-600 mt-1 font-devanagari">
-            सहेजे गए श्लोक, विचार और आपकी नियमित पठन प्रगति
+            {t.diary_sub}
           </p>
         </div>
 
@@ -74,7 +74,7 @@ export default function BookmarksClient() {
           }`}
         >
           <Bookmark className="w-4 h-4" />
-          <span>पसंदीदा श्लोक ({bookmarks.length})</span>
+          <span>{t.tab_bookmarks} ({bookmarks.length})</span>
           {activeTab === 'bookmarks' && (
             <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-saffron-600 rounded-full" />
           )}
@@ -87,7 +87,7 @@ export default function BookmarksClient() {
           }`}
         >
           <Clock className="w-4 h-4" />
-          <span>हाल ही में पढ़े गए ({readingHistory.length})</span>
+          <span>{t.tab_history} ({readingHistory.length})</span>
           {activeTab === 'history' && (
             <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-saffron-600 rounded-full" />
           )}
@@ -100,7 +100,7 @@ export default function BookmarksClient() {
           }`}
         >
           <FileText className="w-4 h-4" />
-          <span>व्यक्तिगत नोट्स ({Object.keys(personalNotes).length})</span>
+          <span>{t.tab_notes} ({Object.keys(personalNotes).length})</span>
           {activeTab === 'notes' && (
             <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-saffron-600 rounded-full" />
           )}
@@ -114,16 +114,16 @@ export default function BookmarksClient() {
             <div className="bg-white rounded-3xl p-12 text-center border border-gray-100 shadow-sm max-w-lg mx-auto">
               <Bookmark className="w-12 h-12 text-gray-300 mx-auto mb-3" />
               <h3 className="text-base font-bold text-gray-900 font-devanagari">
-                कोई पसंदीदा श्लोक सहेजा नहीं गया है
+                {t.no_bookmarks_title}
               </h3>
               <p className="text-xs text-gray-500 mt-1 mb-5">
-                अध्ययन करते समय बुकमार्क आइकन पर क्लिक करके अपने प्रिय श्लोक यहाँ सहेजें।
+                {t.no_bookmarks_sub}
               </p>
               <Link
                 href="/bhagavad-gita/chapters"
                 className="px-5 py-2.5 rounded-full bg-saffron-600 hover:bg-saffron-700 text-white text-xs font-semibold shadow-sm inline-flex items-center space-x-1"
               >
-                <span>भगवद्गीता पढ़ना शुरू करें</span>
+                <span>{t.start_reading_gita}</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             </div>
@@ -137,7 +137,7 @@ export default function BookmarksClient() {
                   <div className="flex-1">
                     <div className="flex items-center space-x-2 mb-1.5">
                       <span className="text-xs font-bold text-saffron-600 bg-saffron-50 px-2.5 py-0.5 rounded-md">
-                        अध्याय {b.chapter_number}, श्लोक {b.verse_number}
+                        {t.chapter} {b.chapter_number}, {t.verse} {b.verse_number}
                       </span>
                       <span className="text-[11px] text-gray-400">
                         {new Date(b.saved_at).toLocaleDateString()}
@@ -149,7 +149,7 @@ export default function BookmarksClient() {
                     </blockquote>
 
                     <p className="text-xs text-gray-600 mt-1 line-clamp-2 font-devanagari">
-                      {language === 'en' ? b.translation_en : b.translation_hi}
+                      {pickDatasetText(language, b.translation_hi, b.translation_en)}
                     </p>
                   </div>
 
@@ -157,16 +157,16 @@ export default function BookmarksClient() {
                     <button
                       onClick={() => toggleBookmark(b)}
                       className="p-2 text-gray-400 hover:text-red-500 transition-colors"
-                      title="हटाएं"
+                      title="Remove"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
 
                     <Link
-                      href={`/bhagavad-gita/chapter-${b.chapter_number}/verse-${b.verse_number}`}
+                      href={`/bhagavad-gita/chapter/${b.chapter_number}/verse/${b.verse_number}`}
                       className="px-4 py-2 rounded-full bg-saffron-600 hover:bg-saffron-700 text-white text-xs font-semibold transition-all inline-flex items-center space-x-1 shadow-sm"
                     >
-                      <span>श्लोक पढ़ें</span>
+                      <span>{t.read_verse}</span>
                       <ArrowRight className="w-3.5 h-3.5" />
                     </Link>
                   </div>

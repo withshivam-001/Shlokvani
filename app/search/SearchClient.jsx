@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Search, Filter, Play, ArrowRight, Bookmark, Sparkles } from 'lucide-react';
 import { useStore } from '@/store/useStore';
-import { getTranslation } from '@/lib/i18n';
+import { getTranslation, pickDatasetText } from '@/lib/i18n';
 
 export default function SearchClient({ initialQuery, initialChapter, initialResults }) {
   const router = useRouter();
@@ -39,13 +39,13 @@ export default function SearchClient({ initialQuery, initialChapter, initialResu
       {/* Header */}
       <div className="max-w-2xl mb-8">
         <span className="text-xs font-bold uppercase tracking-wider text-saffron-700 bg-saffron-50 px-3 py-1 rounded-full border border-saffron-100">
-          वैदिक खोज केंद्र
+          {t.search_page_badge}
         </span>
         <h1 className="text-3xl sm:text-4xl font-bold font-devanagari text-gray-900 mt-2">
-          श्लोक व दर्शन खोज
+          {t.search_page_title}
         </h1>
         <p className="text-xs sm:text-sm text-gray-500 mt-1">
-          संस्कृत शब्द, हिन्दी भाव, अंग्रेजी अनुवाद या श्लोक संख्या द्वारा खोजें
+          {t.search_page_sub}
         </p>
       </div>
 
@@ -58,7 +58,7 @@ export default function SearchClient({ initialQuery, initialChapter, initialResu
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="खोजें (उदा: कर्मण्येवाधिकारस्ते, शांति, 2.47, Karma Yoga)..."
+              placeholder={t.search_placeholder}
               className="w-full text-sm sm:text-base pl-12 pr-4 py-3 rounded-2xl bg-gray-50 border border-gray-200 focus:outline-none focus:border-saffron-500 font-devanagari"
             />
           </div>
@@ -69,10 +69,10 @@ export default function SearchClient({ initialQuery, initialChapter, initialResu
               onChange={(e) => setChapter(e.target.value)}
               className="bg-gray-50 border border-gray-200 rounded-2xl px-4 py-3 text-xs sm:text-sm text-gray-700 focus:outline-none focus:border-saffron-500 shrink-0"
             >
-              <option value="all">सभी 18 अध्याय</option>
+              <option value="all">{t.search_all_chapters}</option>
               {[...Array(18)].map((_, i) => (
                 <option key={i + 1} value={i + 1}>
-                  अध्याय {i + 1}
+                  {t.chapter} {i + 1}
                 </option>
               ))}
             </select>
@@ -81,7 +81,7 @@ export default function SearchClient({ initialQuery, initialChapter, initialResu
               type="submit"
               className="px-6 py-3 rounded-2xl bg-saffron-600 hover:bg-saffron-700 text-white text-sm font-semibold shadow-md active:scale-95 transition-all shrink-0"
             >
-              खोजें
+              {t.search_btn}
             </button>
           </div>
         </div>
@@ -91,14 +91,14 @@ export default function SearchClient({ initialQuery, initialChapter, initialResu
       <div>
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-base font-bold text-gray-900 font-devanagari">
-            {loading ? 'खोज जारी है...' : `${results.length} परिणाम प्राप्त हुए`}
+            {loading ? t.search_loading : `${results.length} ${t.search_results_count}`}
           </h3>
         </div>
 
         {results.length === 0 && !loading && query && (
           <div className="text-center py-12 bg-white rounded-3xl border border-gray-100">
             <p className="text-sm text-gray-500 font-devanagari">
-              कोई श्लोक नहीं मिला। कृपया वर्तनी जांचें अथवा भिन्न शब्द प्रयोग करें।
+              {t.no_results}
             </p>
           </div>
         )}
@@ -115,7 +115,7 @@ export default function SearchClient({ initialQuery, initialChapter, initialResu
                   <div className="flex-1">
                     <div className="flex items-center space-x-2 mb-2">
                       <span className="text-xs font-bold text-saffron-600 bg-saffron-50 px-2.5 py-0.5 rounded-md">
-                        अध्याय {v.chapter_number}, श्लोक {v.verse_number}
+                        {t.chapter} {v.chapter_number}, {t.verse} {v.verse_number}
                       </span>
                     </div>
 
@@ -124,7 +124,7 @@ export default function SearchClient({ initialQuery, initialChapter, initialResu
                     </blockquote>
 
                     <p className="text-xs sm:text-sm text-gray-600 font-devanagari line-clamp-2 mt-1">
-                      {language === 'en' ? v.translation_en : v.translation_hi}
+                      {pickDatasetText(language, v.translation_hi, v.translation_en)}
                     </p>
                   </div>
 
