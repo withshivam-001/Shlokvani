@@ -1,43 +1,128 @@
-import { getAllChapters, getPopularVerses } from '@/lib/gitaService';
 
-export default async function sitemap() {
-  const baseUrl = 'https://shlokvani.org';
-  const chapters = await getAllChapters();
-  const popular = await getPopularVerses(50);
+import { getAllChapters } from '@/lib/gitaService';
 
-  const staticRoutes = [
-    '',
-    '/bhagavad-gita',
-    '/bhagavad-gita/chapters',
-    '/wisdom',
-    '/topics',
-    '/daily-verse',
-    '/bookmarks',
-    '/about',
-    '/contact',
-    '/privacy-policy',
-    '/terms',
-  ].map((route) => ({
-    url: `${baseUrl}${route}`,
-    lastModified: new Date().toISOString(),
+const SITE_URL = 'https://www.shlokvani.in';
+
+// Standard Bhagavad Gita verse counts.
+// Total: 18 chapters and 700 verses.
+const CHAPTER_VERSE_COUNTS = [
+  47, 72, 43, 42, 29, 47,
+  30, 28, 34, 42, 55, 20,
+  34, 27, 20, 24, 28, 78,
+];
+
+const STATIC_ROUTES = [
+  {
+    path: '/',
+    priority: 1.0,
     changeFrequency: 'weekly',
-    priority: route === '' ? 1.0 : 0.8,
-  }));
-
-  const chapterRoutes = chapters.map((ch) => ({
-    url: `${baseUrl}/bhagavad-gita/chapter/${ch.chapter_number}`,
-    lastModified: new Date().toISOString(),
-    changeFrequency: 'monthly',
+  },
+  {
+    path: '/bhagavad-gita',
     priority: 0.9,
-  }));
-
-  const popularVerseRoutes = popular.map((v) => ({
-    url: `${baseUrl}/bhagavad-gita/chapter-${v.chapter_number}/verse-${v.verse_number}`,
-    lastModified: new Date().toISOString(),
+    changeFrequency: 'weekly',
+  },
+  {
+    path: '/bhagavad-gita/chapters',
+    priority: 0.9,
+    changeFrequency: 'weekly',
+  },
+  {
+    path: '/wisdom',
+    priority: 0.8,
+    changeFrequency: 'weekly',
+  },
+  {
+    path: '/topics',
+    priority: 0.8,
+    changeFrequency: 'weekly',
+  },
+  {
+    path: '/daily-verse',
+    priority: 0.8,
+    changeFrequency: 'daily',
+  },
+  {
+    path: '/about',
+    priority: 0.5,
     changeFrequency: 'monthly',
-    priority: 0.85,
-  }));
+  },
+  {
+    path: '/contact',
+    priority: 0.4,
+    changeFrequency: 'monthly',
+  },
+  {
+    path: '/privacy-policy',
+    priority: 0.2,
+    changeFrequency: 'yearly',
+  },
+  {
+    path: '/terms',
+    priority: 0.2,
+    changeFrequency: 'yearly',
+  },
+];
 
-  return [...staticRoutes, ...chapterRoutes, ...popularVerseRoutes];
+function createUrlEntry(path, priority, changeFrequency) {
+  return {
+    url: `${SITE_URL}${path}`,
+    priority,
+    changeFrequency,
+  };
 }
 
+export default async function sitemap() {
+  const chapters = await getAllChapters();
+
+  // Static public pages
+  const staticRoutes = STATIC_ROUTES.map((route) =>
+    createUrlEntry(
+      route.path,
+      route.priority,
+      route.changeFrequency
+    )
+  );
+
+  // Chapter pages
+  const chapterRoutes = chapters.map((chapter) => {
+    const chapterNumber = Number(chapter.chapter_number);
+
+    return createUrlEntry(
+      `/bhagavad-gita/chapter/${chapterNumber}`,
+      0.9,
+      'monthly'
+    );
+  });
+
+  // Generate all verse pages for all chapters.
+  const verseRoutes = chapters.flatMap((chapter) => {
+    const chapterNumber = Number(chapter.chapter_number);
+
+    const verseCount =
+      CHAPTER_VERSE_COUNTS[chapterNumber - 1];
+
+    if (!verseCount) {
+      return [];
+    }
+
+    return Array.from(
+      { length: verseCount },
+      (_, index) => {
+        const verseNumber = index + 1;
+
+        return createUrlEntry(
+          `/bhagavad-gita/chapter-${chapterNumber}/verse-${verseNumber}`,
+          0.7,
+          'yearly'
+        );
+      }
+    );
+  });
+
+  return [
+    ...staticRoutes,
+    ...chapterRoutes,
+    ...verseRoutes,
+  ];
+}
